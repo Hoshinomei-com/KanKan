@@ -160,8 +160,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
 .tplbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.tplbar .chips{flex:1;min-width:0}#tplFlip{flex:0 0 auto}#tplFlip[aria-pressed=true]{background:var(--mt);border-color:var(--mt);color:#032b27;font-weight:700}
 @media(max-width:899px){.tools{overflow:hidden}.tools button,.topbar button,.cbar button,.ph button{touch-action:none}.tool{min-height:50px}.tool svg{pointer-events:none}
  .ph{min-height:46px;padding:4px 8px 4px 14px}.ph b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}#propsToggle{flex:0 0 auto}
- #quick{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}.qb{height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--ln);background:var(--pn2);font-size:12.5px;font-weight:600;white-space:nowrap}.qb.del{color:#ffb3b3}
- #toast{bottom:auto;top:calc(var(--top) + 52px + env(safe-area-inset-top));font-size:13px;padding:8px 14px}}
+ #quick{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}.qb{height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--ln);background:var(--pn2);font-size:12.5px;font-weight:600;white-space:nowrap}.qb.del{color:#ffb3b3}}
 @media(max-width:640px){.tplbar{flex-direction:column-reverse;align-items:stretch}.tplbar .chips{flex:none}}
 /* ---------- modals ---------- */
 .modal{position:fixed;inset:0;background:rgba(5,6,9,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -190,6 +189,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
 .help ol{padding-left:20px;line-height:1.7;margin:0}.help li{margin-bottom:6px}.help b{color:var(--mt)}
 #toast{position:fixed;left:50%;bottom:calc(var(--tb) + 26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2c2f3a;border:1px solid #444a58;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:899px){#toast{bottom:auto;top:calc(var(--top) + 52px + env(safe-area-inset-top));height:auto;width:max-content;max-width:calc(100% - 24px);font-size:13px;line-height:1.4;padding:8px 14px}}
 .prog{height:6px;border-radius:9px;background:#14151a;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--mt);width:0;transition:width .2s}
 </style>
 </head>
