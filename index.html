@@ -199,6 +199,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
 #toast.on{opacity:1;transform:translateX(-50%)}
 @media(max-width:899px){#toast{bottom:auto;top:calc(var(--top) + 52px + env(safe-area-inset-top));height:auto;width:max-content;max-width:calc(100% - 24px);font-size:13px;line-height:1.4;padding:8px 14px}}
 .prog{height:6px;border-radius:9px;background:#14151a;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--mt);width:0;transition:width .2s}
+.seg [data-mode]{white-space:nowrap;padding-left:4px;padding-right:4px;flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -1950,13 +1951,13 @@ const fmtLossy=()=>EX.fmt!=='png';
 function gradeTxt(s,q){if(q==='ll')return['ok','원본과 똑같음'];if(passQ(s)||q>=90&&fmtLossy()&&softQ(s))return['ok','눈으로 구분하기 어려움'];if(s.m>=.95&&s.lo>=.9)return['mid','확대하면 조금 보임'];return['bad','흐려진 게 보임']}
 const sumB=a=>a.reduce((x,y)=>x+y,0);
 function exPaint(){const O=EX.out,I=EX.items,sum=$('#exSum');if(!sum)return;const ok=exReady(),go=$('#exGo');
- go.hidden=!I.length;go.textContent=EX.busy?'멈추기':ok?'다시 변환':'변환하기';go.className='btn'+(ok||EX.busy?'':' pri');$('#exEach').hidden=$('#exZip').hidden=!ok;$('#exEach').textContent=I.length>1?'한 장씩 저장':'저장';$('#exZip').hidden=!ok||I.length<2;$('#exBody').classList.toggle('busy',!!EX.busy);
+ go.hidden=!I.length;go.textContent=EX.busy?'멈추기':ok?'다시 변환':'변환하기';go.className='btn'+(ok||EX.busy?'':' pri');$('#exEach').hidden=$('#exZip').hidden=!ok;saveLbl();$('#exZip').hidden=!ok||I.length<2;$('#exBody').classList.toggle('busy',!!EX.busy);
  if(!I.length){sum.innerHTML='';$('#exCmp').innerHTML='';$('#exList').innerHTML='';return}
  if(EX.busy)sum.innerHTML=`<p class="gr" id="exMsg" style="margin:0">변환하는 중 · <span id="exNo">0 / ${I.length}장</span></p><div class="prog" id="exProg"><i></i></div><p class="hint">다 끝나면 결과를 한꺼번에 보여 드려요. 이 화면을 켜 둔 채로 기다려 주세요.</p>`;
  else if(!ok){const b=EX.src==='file'?sumB(I.map(i=>i.baseSize)):0;sum.innerHTML=`<p class="gr" style="margin:0">${I.length}장${b?` · 지금 ${fsize(b)}`:''}</p>${b&&EX.mode==='pick'?`<p class="hint">목표: 약 <b>${fsize(b*(1-EX.pct/100))}</b>까지 줄이기</p>`:''}<p class="hint">${EX.err?`<span style="color:#ff8f9f">${EX.err}</span>`:'설정을 고른 뒤 <b>변환하기</b>를 누르면 모든 이미지를 한 번에 변환해요.'}</p>`}
  else{const before=sumB(O.map(o=>o.it.baseSize)),after=sumB(O.map(o=>o.blob.size)),p=Math.round((1-after/before)*100),worst=O.reduce((a,o)=>o.s.m<a.s.m?o:a),g=gradeTxt(worst.s,worst.q),stop=O.some(o=>o.stop),big=O.filter(o=>o.blob.size>2097152).length;
   sum.innerHTML=`<div class="szrow"><div><small>${EX.src==='doc'?'줄이기 전 (PNG)':'줄이기 전'} · ${O.length}장</small><b>${fsize(before)}</b></div><span class="arr">→</span><div class="af"><small>${FNAME[EX.fmt]}로 저장하면</small><b>${fsize(after)}</b></div><span class="pc ${p<0?'up':''}">${p>=0?p+'% 줄었어요':-p+'% 늘었어요'}</span></div>
-  <p class="gr ${g[0]}">화질: ${g[1]}${worst.q!=='ll'?` <small>(원본과 ${(worst.s.m*100).toFixed(1)}% 일치)</small>`:''}</p>${stop?`<p class="hint">🛡️ 화질을 지키려고 ${p}%에서 멈췄어요. 더 줄이려면 화질 지키기를 끄거나 WebP를 골라 보세요.</p>`:''}${p<0?`<p class="hint">이미 잘 압축된 이미지라 화질을 지키면서 ${FNAME[EX.fmt]}로 바꾸면 오히려 커져요. 원본을 그대로 쓰거나 ${EX.fmt==='webp'?'JPG를':'WebP를'} 골라 보세요.</p>`:''}${O.every(o=>o.same)?'<p class="hint">이미 충분히 작은 이미지라 원본을 그대로 저장해요.</p>':''}${big?`<p class="hint" style="color:#ffd166">2MB가 넘는 장이 ${big}장 있어요.</p>`:''}`}
+  <p class="gr ${g[0]}">화질: ${g[1]}${worst.q!=='ll'?` <small>(원본과 ${(worst.s.m*100).toFixed(1)}% 일치)</small>`:''}</p>${stop?`<p class="hint">🛡️ 화질을 지키려고 ${p}%에서 멈췄어요. 더 줄이려면 화질 지키기를 끄거나 WebP를 골라 보세요.</p>`:''}${p<0?`<p class="hint">이미 잘 압축된 이미지라 화질을 지키면서 ${FNAME[EX.fmt]}로 바꾸면 오히려 커져요. 원본을 그대로 쓰거나 ${EX.fmt==='webp'?'JPG를':'WebP를'} 골라 보세요.</p>`:''}${O.every(o=>o.same)?'<p class="hint">이미 충분히 작은 이미지라 원본을 그대로 저장해요.</p>':''}${big?`<p class="hint" style="color:#ffd166">2MB가 넘는 장이 ${big}장 있어요.</p>`:''}${saveHint()}`}
  const show=ok||EX.src==='file';$('#exList').innerHTML=show?I.map((it,i)=>{const o=ok&&O[i],mb=o&&o.blob.size>2097152;return`<div class="slw"><button class="slice${mb?' big':''}" data-i="${i}" aria-pressed="${ok&&EX.view===i}">${it.thumb?`<img src="${it.thumb}" alt="${i+1}번째 장">`:'<span class="sk"></span>'}<b>${i+1}번</b> · ${it.w}×${it.h}<br>${o?`${fsize(it.baseSize)} → <b>${fsize(o.blob.size)}</b>`:fsize(it.baseSize)}</button>${!ok&&!EX.busy&&it.file?`<button class="slx" data-rm="${i}" aria-label="${i+1}번 빼기">×</button>`:''}</div>`}).join(''):'';
  if(ok)exCmpPaint();else{$('#exCmp').innerHTML='';$('#exCmp').dataset.k=''}}
 const CMP={u:[]};function cmpFree(){for(const u of CMP.u)URL.revokeObjectURL(u);CMP.u=[];CMP.k=''}
@@ -1966,7 +1967,7 @@ async function cmpPics(o){const crop=EX.zoom>1&&isBig(o.it),k=[EX.run,EX.view,cr
  cmpFree();CMP.u=r.map(x=>URL.createObjectURL(x));CMP.k=k;CMP.w=w;CMP.h=h;CMP.crop=crop;return CMP}
 function cmpCut(){const n=$('#cmpBox');if(!n)return;const W=n.firstElementChild.offsetWidth||1,p=clamp((n.scrollLeft+n.clientWidth*EX.cut/100)/W*100,0,100);$('#cmpB').style.clipPath=`inset(0 0 0 ${p}%)`;$('#cmpL').style.left=p+'%'}
 async function exCmpPaint(){const o=EX.out[EX.view],b=$('#exCmp');if(!b||!o)return;const run=EX.run,vw=EX.view,z=EX.zoom,C=await cmpPics(o).catch(()=>null);if(!C||run!==EX.run||vw!==EX.view||z!==EX.zoom||!$('#exCmp'))return;const old=$('#cmpBox'),st=old?[old.scrollTop,old.scrollLeft]:[0,0],wid=C.crop?z*50:z*100;
- b.innerHTML=`<div class="cmph"><b>화질 비교 · ${vw+1}번</b><div class="seg cmpz">${segB([[1,'맞춤'],[2,'2배'],[4,'4배']],'z',z)}</div></div>${C.crop?'<p class="hint" style="margin:0 0 6px">큰 사진이라 가장 복잡한 부분만 확대해서 보여요.</p>':''}<div class="cmpbox" id="cmpBox"><div class="cmpin" style="width:${wid}%;aspect-ratio:${C.w}/${C.h}"><img src="${C.u[0]}" alt="원본"><img id="cmpB" src="${C.u[1]}" alt="줄인 그림"><i id="cmpL"></i></div></div><div class="cmpr"><span>원본 ${fsize(o.it.baseSize)}</span><input type="range" min="0" max="100" value="${EX.cut}" id="cmpCut" aria-label="원본과 줄인 그림 나눠 보기"><span>줄임 ${fsize(o.blob.size)}</span></div>${EX.items.length>1?'<button class="btn sm" id="exOne" style="width:100%">이 장만 저장</button>':''}`;const n=$('#cmpBox');n.scrollTop=st[0];n.scrollLeft=st[1];n.onscroll=cmpCut;cmpCut()}
+ b.innerHTML=`<div class="cmph"><b>화질 비교 · ${vw+1}번</b><div class="seg cmpz">${segB([[1,'맞춤'],[2,'2배'],[4,'4배']],'z',z)}</div></div>${C.crop?'<p class="hint" style="margin:0 0 6px">큰 사진이라 가장 복잡한 부분만 확대해서 보여요.</p>':''}<div class="cmpbox" id="cmpBox"><div class="cmpin" style="width:${wid}%;aspect-ratio:${C.w}/${C.h}"><img src="${C.u[0]}" alt="원본"><img id="cmpB" src="${C.u[1]}" alt="줄인 그림"><i id="cmpL"></i></div></div><div class="cmpr"><span>원본 ${fsize(o.it.baseSize)}</span><input type="range" min="0" max="100" value="${EX.cut}" id="cmpCut" aria-label="원본과 줄인 그림 나눠 보기"><span>줄임 ${fsize(o.blob.size)}</span></div>${EX.items.length>1?`<button class="btn sm" id="exOne" style="width:100%">이 장만 ${isPhone()?'사진에 ':''}저장</button>`:''}`;const n=$('#cmpBox');n.scrollTop=st[0];n.scrollLeft=st[1];n.onscroll=cmpCut;cmpCut()}
 
 /* ---------- 계산 ---------- */
 function exPlan(){keepEx();const d=doc,Hh=exHeight(),sc=EX.scale,maxH=Math.max(500,Math.floor(Math.min(16e6/(d.w*sc),32000)/sc));let S=EX.split||Hh;if(S>maxH)S=maxH;const n=Math.ceil(Hh/S);
@@ -1989,7 +1990,7 @@ async function cvAdd(files){let bad=0,cut=0;const names=new Set(EX.items.map(i=>
 
 function keepEx(){const n=$('#exName');if(n)EX.name=n.value}
 $('#exBody').addEventListener('click',e=>{const s=e.target.closest('.slice');if(s){if(!exReady())return;EX.view=+s.dataset.i;$$('#exList .slice').forEach((b,i)=>b.setAttribute('aria-pressed',i===EX.view));exCmpPaint();$('#exCmp').scrollIntoView({block:'nearest',behavior:'smooth'});return}
- const b=e.target.closest('button');if(!b||EX.busy)return;keepEx();if(b.dataset.rm){EX.items.splice(+b.dataset.rm,1);exStale();renderEx();return}if(b.id==='cvPick'){$('#fConv').value='';$('#fConv').click();return}if(b.id==='exOne'){const o=EX.out[EX.view];if(o){exNames();download(o.blob,o.it.name+'.'+EXT[EX.fmt])}return}
+ const b=e.target.closest('button');if(!b||EX.busy)return;keepEx();if(b.dataset.rm){EX.items.splice(+b.dataset.rm,1);exStale();renderEx();return}if(b.id==='cvPick'){$('#fConv').value='';$('#fConv').click();return}if(b.id==='exOne'){const o=EX.out[EX.view];if(o){exNames();toPhotos([o])}return}
  if(b.dataset.z){EX.zoom=+b.dataset.z;exCmpPaint();return}
  let fresh=false;if(b.dataset.fmt){if(EX.fmt===b.dataset.fmt)return;EX.fmt=b.dataset.fmt;}else if(b.dataset.mode){EX.mode=b.dataset.mode}else if(b.closest('#exSplit')){EX.split=+b.dataset.v;fresh=true}else if(b.closest('#exScale')){EX.scale=+b.dataset.s;fresh=true}else return;
  const m=$('#exMore');EX.more=m&&m.open;EX.err='';if(fresh)exPlan();EX.out=[];cmpFree();renderEx()});
@@ -1999,8 +2000,23 @@ $('#fConv').addEventListener('change',e=>{const f=[...e.target.files];if(f.lengt
 function exReady(){return!EX.busy&&EX.items.length>0&&EX.out.length===EX.items.length}
 $('#exGo').onclick=()=>{if(EX.busy){exCancel();EX.out=[];renderEx();toast('변환을 멈췄어요',1200)}else exRun()};
 $('#mExport').addEventListener('click',e=>{if((e.target.closest('[data-close]')||e.target.id==='mExport')&&EX.busy)exCancel()});
-$('#exZip').onclick=async()=>{if(!exReady())return;keepEx();exNames();const z=await makeZip(EX.out.map(o=>({name:o.it.name+'.'+EXT[EX.fmt],blob:o.blob})));download(z,(EX.src==='doc'?EX.items[0].name.replace(/_01$/,''):'변환한 이미지')+'.zip');toast('ZIP 파일을 저장했어요')};
-$('#exEach').onclick=async()=>{if(!exReady())return;keepEx();exNames();const L=EX.out.slice(),x=EXT[EX.fmt];for(const o of L){download(o.blob,o.it.name+'.'+x);await new Promise(r=>setTimeout(r,350))}toast(`${L.length}장을 저장했어요`)};
+$('#exZip').onclick=async()=>{if(!exReady())return;keepEx();exNames();const z=await makeZip(EX.out.map(o=>({name:o.it.name+'.'+EXT[EX.fmt],blob:o.blob})));download(z,(EX.src==='doc'?EX.items[0].name.replace(/_01$/,''):'변환한 이미지')+'.zip');toast(isIOS()?'ZIP을 저장했어요 · 파일 앱의 다운로드에 있어요':'ZIP 파일을 저장했어요')};
+/* 사진으로 저장. 아이폰은 웹이 사진 앱에 직접 못 넣어서 '이미지 저장'이 있는 공유 창을 열고, 안드로이드는 내려받으면 갤러리에 보여요 */
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const isPhone=()=>isIOS()||/Android/.test(navigator.userAgent);
+const canPhotos=()=>{try{return isIOS()&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.jpg',{type:'image/jpeg'})]})}catch(e){return false}};
+const PH_N=40,PH_B=6e7;
+/* 한 번에 너무 많이 넘기면 사파리가 버거워해서 40장·60MB씩 끊어요 */
+function phParts(L){const r=[];let c=[],b=0;for(const o of L){if(c.length&&(c.length>=PH_N||b+o.blob.size>PH_B)){r.push(c);c=[];b=0}c.push(o);b+=o.blob.size}if(c.length)r.push(c);return r}
+function saveLbl(){const n=EX.items.length,P=canPhotos()&&EX.out.length?phParts(EX.out).length:1;$('#exEach').textContent=isPhone()?'사진에 저장'+(P>1?` (${(EX.out.pos||0)+1}/${P})`:''):n>1?'한 장씩 저장':'저장'}
+function saveHint(){if(!canPhotos())return'';return`<p class="hint"><b>사진에 저장</b>을 누르고, 뜨는 창에서 <b>이미지 저장</b>을 고르면 사진 앱에 들어가요.${EX.fmt==='webp'?' WebP는 사진 앱이 JPG로 바꾸거나 안 받을 수 있어요. WebP 그대로 필요하면 ZIP이나 ‘파일에 저장’을 쓰세요.':''}</p>`}
+async function toPhotos(L){const x=EXT[EX.fmt];
+ if(canPhotos()){const files=L.map(o=>new File([o.blob],o.it.name+'.'+x,{type:o.blob.type||'image/'+(x==='jpg'?'jpeg':x)}));
+  if(navigator.canShare({files}))try{await navigator.share({files});return true}catch(e){if(e.name==='AbortError')return false;toast(e.name==='InvalidStateError'?'저장 창이 아직 열려 있어요. 안 보이면 ZIP으로 저장해 주세요':'저장 창을 열지 못했어요. 다시 눌러 주세요',2600);return false}}
+ for(const o of L){download(o.blob,o.it.name+'.'+x);if(L.length>1)await new Promise(r=>setTimeout(r,350))}
+ toast(`${L.length}장을 저장했어요${/Android/.test(navigator.userAgent)?' · 갤러리의 다운로드 앨범에 있어요':''}`,2200);return true}
+$('#exEach').onclick=async()=>{if(!exReady())return;keepEx();exNames();const O=EX.out;if(!canPhotos()){await toPhotos(O.slice());return}
+ const P=phParts(O),i=O.pos||0;if(await toPhotos(P[i])&&O===EX.out){O.pos=(i+1)%P.length;saveLbl();if(O.pos)toast(`아직 남았어요. 한 번 더 눌러 주세요 (${O.pos+1}/${P.length})`,2600)}};
 $('#bExport').onclick=openExport;$('#hConv').onclick=openConvert;
 
 </script>
