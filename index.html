@@ -169,7 +169,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
 .cmph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 8px;font-size:14px}.cmpz{width:170px}.cmpbox{height:min(46vh,380px);overflow:auto;border:1px solid var(--ln);border-radius:10px;background:#0e0f13;-webkit-overflow-scrolling:touch}
 .cmpin{position:relative}.cmpin img{position:absolute;inset:0;width:100%;height:100%;display:block}.cmpin i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--pk);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .cmpr{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mu);margin:8px 0}.cmpr input{flex:1;min-width:0}.cmpr span{white-space:nowrap}
-.slice[aria-pressed=true]{border-color:var(--mt);box-shadow:0 0 0 1px var(--mt) inset}.slice .sk{display:block;height:90px;border-radius:6px;background:#14151a;margin-bottom:4px}
+.slice[aria-pressed=true]{border-color:var(--mt);box-shadow:0 0 0 1px var(--mt) inset}.slw{position:relative}.slw .slice{width:100%}.slx{position:absolute;right:-4px;top:-6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);background:#14151a;font-size:17px;line-height:1}.busy .fld,.busy .chk,.busy #cvPick,.busy .more,.busy .slices{opacity:.45;pointer-events:none}#mExport .mf [hidden]{display:none}.slice .sk{display:block;height:90px;border-radius:6px;background:#14151a;margin-bottom:4px}
 /* ---------- modals ---------- */
 .modal{position:fixed;inset:0;background:rgba(5,6,9,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .mbox{background:var(--pn);border:1px solid var(--ln);border-radius:18px;width:min(760px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden}
@@ -281,7 +281,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
 <div class="modal" id="mExport" hidden><div class="mbox">
  <div class="mh"><h3 id="exTitle">내보내기</h3><button class="ib" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="mb" id="exBody"></div>
- <div class="mf"><button class="btn" id="exEach" disabled>한 장씩 저장</button><button class="btn pri" id="exZip" disabled>ZIP으로 한 번에</button></div>
+ <div class="mf"><button class="btn pri" id="exGo" hidden>변환하기</button><button class="btn" id="exEach" hidden>한 장씩 저장</button><button class="btn pri" id="exZip" hidden>ZIP으로 한 번에</button></div>
 </div></div>
 
 <div class="modal" id="mFont" hidden><div class="mbox fbox">
@@ -323,7 +323,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
   <li><b>말풍선 · 글자</b> · 캔버스를 누른 곳에 생겨요. 말풍선 모양은 18가지, 글꼴은 160가지가 넘어요. 꼬리 끝의 점을 끌어 말하는 사람 쪽으로 향하게 해요.</li>
   <li><b>미리보기</b> · 맨 위부터 독자처럼 내려 읽어 봐요. 미리보기를 끄기 전에는 다른 곳을 누를 수 없어요.</li>
   <li><b>초기화</b> · 오른쪽 위 ⋯ 메뉴나 작품 설정 맨 아래에서 빈 캔버스로 되돌려요. 실수했다면 되돌리기(↶)로 살릴 수 있어요.</li>
-  <li><b>내보내기</b> · 플랫폼에 맞는 높이로 잘라 JPG·PNG·WebP로 저장해요. 용량을 얼마나 줄일지 정하고, 줄어든 용량과 화질을 미리 비교해 볼 수 있어요. 첫 화면의 <b>이미지 변환</b>으로 다른 사진도 바꿔요. 작업은 이 기기 브라우저에 자동 저장돼요.</li>
+  <li><b>내보내기</b> · 플랫폼에 맞는 높이로 잘라 JPG·PNG·WebP로 저장해요. 용량을 얼마나 줄일지 정하고, <b>변환하기</b>를 누르면 줄어든 용량과 화질을 비교해 볼 수 있어요. 첫 화면의 <b>이미지 변환</b>으로 다른 사진도 바꿔요. 작업은 이 기기 브라우저에 자동 저장돼요.</li>
  </ol><p class="hint">두 손가락: 화면 확대·이동 · 컴퓨터: Ctrl+휠 확대, Ctrl+Z 되돌리기, Delete 삭제, 방향키 1px 이동</p></div>
 </div></div>
 
@@ -590,16 +590,24 @@ const WO={quality:75,target_size:0,target_PSNR:0,method:4,sns_strength:50,filter
 const JO={quality:75,baseline:false,arithmetic:false,progressive:true,optimize_coding:true,smoothing:0,color_space:3,quant_table:3,trellis_multipass:false,trellis_opt_zero:false,trellis_opt_table:false,trellis_loops:1,auto_subsample:false,chroma_subsample:1,separate_chroma_quality:false,chroma_quality:75};
 /* 색 줄이기: 색 상자 나누기 + k-평균 + 부드러운 흩뿌리기. 반투명이 있으면 null */
 function quant(D,W,H,N){const n=W*H,hist=new Map();let trans=false;for(let i=0;i<n*4;i+=4){const a=D[i+3];if(a===0){trans=true;continue}if(a!==255)return null;const k=(D[i]>>3)<<10|(D[i+1]>>3)<<5|D[i+2]>>3;let h=hist.get(k);if(!h)hist.set(k,h=[0,0,0,0]);h[0]+=D[i];h[1]+=D[i+1];h[2]+=D[i+2];h[3]++}
- let P=[...hist.values()].map(h=>[h[0]/h[3],h[1]/h[3],h[2]/h[3],Math.sqrt(h[3])]);if(!P.length)return new Uint8ClampedArray(D);const M=Math.min(trans?N-1:N,P.length);
+ let P=[...hist.values()].map(h=>[h[0]/h[3],h[1]/h[3],h[2]/h[3],Math.sqrt(h[3])]);if(!P.length){D.fill(0);return D}const M=Math.min(trans?N-1:N,P.length);
  const box=p=>{let s=0,m=[0,0,0];for(const q of p){s+=q[3];for(let c=0;c<3;c++)m[c]+=q[c]*q[3]}m=m.map(v=>v/s);const v=[0,0,0];for(const q of p)for(let c=0;c<3;c++)v[c]+=(q[c]-m[c])**2*q[3];const w=[v[0]*.8,v[1]*1.3,v[2]*.6],a=w.indexOf(Math.max(...w));return{p,m,a,e:p.length>1?w[a]:-1}};
  const B=[box(P)];while(B.length<M){let b=0;for(let i=1;i<B.length;i++)if(B[i].e>B[b].e)b=i;if(B[b].e<=0)break;const{p,a}=B[b],T=p.slice().sort((x,y)=>x[a]-y[a]);let s=0;for(const q of T)s+=q[3];let h=0,c=0;while(c<T.length-1&&h<s/2)h+=T[c++][3];B.splice(b,1,box(T.slice(0,c)),box(T.slice(c)))}
  let C=B.map(b=>b.m);const near=(r,g,b)=>{let m=0,d=1e9;for(let i=0;i<C.length;i++){const q=C[i],x=(q[0]-r)**2*.8+(q[1]-g)**2*1.3+(q[2]-b)**2*.6;if(x<d){d=x;m=i}}return m};
  for(let t=0;t<4;t++){const S=C.map(()=>[0,0,0,0]);for(const q of P){const s=S[near(q[0],q[1],q[2])];for(let c=0;c<3;c++)s[c]+=q[c]*q[3];s[3]+=q[3]}C=C.map((c,i)=>S[i][3]?[S[i][0]/S[i][3],S[i][1]/S[i][3],S[i][2]/S[i][3]]:c)}
- C=C.map(c=>c.map(Math.round));const lut=new Int16Array(262144).fill(-1),O=new Uint8ClampedArray(n*4);let e0=new Float32Array((W+2)*3),e1=new Float32Array((W+2)*3);const cl=v=>v<0?0:v>255?255:v,F=.7;
- for(let y=0;y<H;y++){e1.fill(0);for(let x=0;x<W;x++){const i=(y*W+x)*4,k=(x+1)*3;if(D[i+3]===0)continue;const r=cl(D[i]+e0[k]),g=cl(D[i+1]+e0[k+1]),b=cl(D[i+2]+e0[k+2]),l=(r>>2)<<12|(g>>2)<<6|b>>2;let m=lut[l];if(m<0)lut[l]=m=near(r,g,b);const q=C[m];O[i]=q[0];O[i+1]=q[1];O[i+2]=q[2];O[i+3]=255;const er=[(r-q[0])*F,(g-q[1])*F,(b-q[2])*F];for(let c=0;c<3;c++){let v=er[c];if(v>24)v=24;else if(v<-24)v=-24;e0[k+3+c]+=v*.4375;e1[k-3+c]+=v*.1875;e1[k+c]+=v*.3125;e1[k+3+c]+=v*.0625}}const t=e0;e0=e1;e1=t}return O}
-onmessage=async e=>{const{id,op,key,data,w,h,q,buf}=e.data;try{if(op==='bin'){bin[key]=b64(data);postMessage({id});return}let D=new Uint8ClampedArray(buf),out;
- if(op==='webp'){mW=mW||mk(WEBP,'webp');out=(await mW).encode(D,w,h,Object.assign({},WO,q==='ll'?{lossless:1,quality:75,method:4,use_sharp_yuv:0,exact:0}:{quality:q}))}
- else if(op==='jpg'){mJ=mJ||mk(MOZ,'jpg');out=(await mJ).encode(D,w,h,Object.assign({},JO,{quality:q,chroma_quality:q}))}
+ C=C.map(c=>c.map(Math.round));const lut=new Int16Array(262144).fill(-1),O=new Uint8ClampedArray(D.buffer);let e0=new Float32Array((W+2)*3),e1=new Float32Array((W+2)*3);const cl=v=>v<0?0:v>255?255:v,F=.7;
+ for(let y=0;y<H;y++){e1.fill(0);for(let x=0;x<W;x++){const i=(y*W+x)*4,k=(x+1)*3;if(D[i+3]===0){O[i]=O[i+1]=O[i+2]=0;continue}const r=cl(D[i]+e0[k]),g=cl(D[i+1]+e0[k+1]),b=cl(D[i+2]+e0[k+2]),l=(r>>2)<<12|(g>>2)<<6|b>>2;let m=lut[l];if(m<0)lut[l]=m=near(r,g,b);const q=C[m];O[i]=q[0];O[i+1]=q[1];O[i+2]=q[2];O[i+3]=255;const er=[(r-q[0])*F,(g-q[1])*F,(b-q[2])*F];for(let c=0;c<3;c++){let v=er[c];if(v>24)v=24;else if(v<-24)v=-24;e0[k+3+c]+=v*.4375;e1[k-3+c]+=v*.1875;e1[k+c]+=v*.3125;e1[k+3+c]+=v*.0625}}const t=e0;e0=e1;e1=t}return O}
+/* 큰 그림은 메모리를 아끼려고 색상표 PNG를 직접 써요 */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[n]=c>>>0}return t})();
+function chunk(type,d){const u=new Uint8Array(d.length+12),v=new DataView(u.buffer);v.setUint32(0,d.length);for(let i=0;i<4;i++)u[4+i]=type.charCodeAt(i);u.set(d,8);let c=~0;for(let i=4;i<d.length+8;i++)c=CRC[(c^u[i])&255]^c>>>8;v.setUint32(d.length+8,~c>>>0);return u}
+async function palPng(D,W,H){const V=new Uint32Array(D.buffer),M=new Map(),raw=new Uint8Array((W+1)*H);let p=0,j=0;for(let y=0;y<H;y++){raw[j++]=0;for(let x=0;x<W;x++){const v=V[p++];let k=M.get(v);if(k===undefined)M.set(v,k=M.size);raw[j++]=k}}
+ const pal=new Uint8Array(M.size*3),tr=new Uint8Array(M.size);for(const[v,k]of M){pal[k*3]=v&255;pal[k*3+1]=v>>8&255;pal[k*3+2]=v>>16&255;tr[k]=v>>>24}
+ const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()),h=new Uint8Array(13),hv=new DataView(h.buffer);hv.setUint32(0,W);hv.setUint32(4,H);h[8]=8;h[9]=3;
+ const P=[new Uint8Array([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('PLTE',pal)];if(tr.some(a=>a<255))P.push(chunk('tRNS',tr));P.push(chunk('IDAT',z),chunk('IEND',new Uint8Array(0)));return new Uint8Array(await new Blob(P).arrayBuffer())}
+onmessage=async e=>{const{id,op,key,data,w,h,q,buf}=e.data;try{if(op==='bin'){bin[key]=b64(data);postMessage({id});return}const big=e.data.big;let D=new Uint8ClampedArray(buf),out;
+ if(op==='webp'){mW=mW||mk(WEBP,'webp');out=(await mW).encode(D,w,h,Object.assign({},WO,q==='ll'?{lossless:1,quality:big?25:75,method:big?1:4,use_sharp_yuv:0,exact:0}:{quality:q,use_sharp_yuv:e.data.sub?0:1,low_memory:big?1:0}))}
+ else if(op==='jpg'){mJ=mJ||mk(MOZ,'jpg');out=(await mJ).encode(D,w,h,Object.assign({},JO,{quality:q,chroma_quality:q,chroma_subsample:e.data.sub?2:1}))}
+ else if(big&&q!=='ll'&&typeof CompressionStream!=='undefined'){if(!quant(D,w,h,q)){postMessage({id,none:1});return}out=await palPng(D,w,h)}
  else{oxiReady=oxiReady||OXI.init(bin.png);await oxiReady;if(q!=='ll'){D=quant(D,w,h,q);if(!D){postMessage({id,none:1});return}}out=OXI.optimise_raw(D,w,h,2,false,true)}
  if(!out)throw new Error('encode');const u=new Uint8Array(out);postMessage({id,buf:u.buffer},[u.buffer])}catch(x){postMessage({id,err:String(x&&x.message||x)})}};
 </script>
@@ -1858,65 +1866,78 @@ const fsize=b=>b>=1048576?(b/1048576).toFixed(b>=10485760?1:2)+'MB':b>=1024?Math
 function cvWorker(){if(CV.w)return CV.w;const src=$('#wkSrc').textContent.replace(/<\\\/script/g,'</script');CV.w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
  CV.w.onmessage=e=>{const p=CV.wait.get(e.data.id);if(!p)return;CV.wait.delete(e.data.id);if(e.data.err)p[1](new Error(e.data.err));else p[0](e.data)};CV.w.onerror=()=>{for(const p of CV.wait.values())p[1](new Error('worker'));CV.wait.clear();CV.w=null;CV.sent={}};return CV.w}
 function cvAsk(m,tr){return new Promise((a,b)=>{const id=++CV.n,w=cvWorker();CV.wait.set(id,[a,b]);w.postMessage(Object.assign({id},m),tr||[])})}
+/* 엔진을 완전히 끄면 쓰던 메모리가 바로 비워져요 */
+function cvStop(){if(CV.w)CV.w.terminate();CV.w=null;CV.sent={};const W=[...CV.wait.values()];CV.wait.clear();for(const p of W)p[1](new Error('stop'))}
+const BIG=3e6,isBig=it=>it.w*it.h>BIG;
 /* q: 숫자(품질·색 수) 또는 'll'(무손실) */
-async function cvEncode(cv,fmt,q){if(!CV.sent[fmt]){CV.sent[fmt]=cvAsk({op:'bin',key:fmt,data:$('#wz-'+fmt).textContent.trim()});CV.sent[fmt].catch(()=>{CV.sent[fmt]=null})}
- const D=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height);
- try{await CV.sent[fmt];const r=await cvAsk({op:fmt,w:cv.width,h:cv.height,q,buf:D.data.buffer},[D.data.buffer]);if(r.none)return null;return new Blob([r.buf],{type:MIME[fmt]})}
- catch(e){if(q==='ll'&&fmt==='png'||fmt==='jpg'){const b=await new Promise(r=>cv.toBlob(r,MIME[fmt],q==='ll'?1:q/100));if(b&&b.type===MIME[fmt])return b}throw e}}
+async function cvEncode(cv,fmt,q,big,like){if(!CV.sent[fmt]){CV.sent[fmt]=cvAsk({op:'bin',key:fmt,data:$('#wz-'+fmt).textContent.trim()});CV.sent[fmt].catch(()=>{CV.sent[fmt]=null})}
+ const w=cv.width,h=cv.height,nat=t=>new Promise(r=>cv.toBlob(r,MIME[fmt],t));
+ if(big&&fmt==='png'&&q==='ll'){const b=await nat();freeCv(cv);return b}
+ await CV.sent[fmt];let D=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data.buffer;if(big)freeCv(cv);
+ const r=await cvAsk({op:fmt,w,h,q,big:!!big,sub:!!(big||like),buf:D},[D]);D=null;if(r.none)return null;return new Blob([r.buf],{type:MIME[fmt]})}
 function mkCv(w,h,white){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(white){x.fillStyle='#fff';x.fillRect(0,0,w,h)}return c}
 const freeCv=c=>{if(c){c.width=c.height=0}};
-async function blobImg(b){const u=URL.createObjectURL(b);try{const i=new Image();i.src=u;await i.decode();return i}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}}
-
+/* 그림을 잠깐 열어서 쓰고 바로 버려요 (ImageBitmap.close는 메모리를 그 자리에서 비워요).
+   사진 방향 정보를 제대로 읽는 브라우저인지 작은 시험 사진(2×1, 90도 회전)으로 먼저 확인해요 */
+let bmpOK=null;
+async function canBmp(){if(bmpOK!=null)return bmpOK;try{const u=Uint8Array.from(atob('/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/wAALCAABAAIBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAAAv/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AL//Z'),c=>c.charCodeAt(0)),b=await createImageBitmap(new Blob([u],{type:'image/jpeg'}));bmpOK=b.width===1&&b.height===2;b.close()}catch(e){bmpOK=false}return bmpOK}
+async function withImg(b,f){if(await canBmp()){let m=null;try{m=await createImageBitmap(b)}catch(e){}if(m){try{return await f(m,m.width,m.height)}finally{m.close()}}}
+ const u=URL.createObjectURL(b),i=new Image();try{i.src=u;await i.decode();return await f(i,i.naturalWidth,i.naturalHeight)}finally{i.src='';URL.revokeObjectURL(u)}}
 /* 가장 복잡한 곳 위주로 조각 6개를 모아 시험용 그림을 만들어요 */
-function cvSample(cv){const S=192,x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;if(W*H<=S*S*6||W<S||H<S)return{c:cv,bl:[[0,0,W,H]],own:false};const L=[];
- const t=mkCv(24,24),tx=t.getContext('2d',{willReadFrequently:true});for(let y=0;y+S<=H;y+=S)for(let xx=0;xx+S<=W;xx+=S){tx.drawImage(cv,xx,y,S,S,0,0,24,24);const D=tx.getImageData(0,0,24,24).data;let e=0;for(let i=4;i<D.length;i+=4)e+=Math.abs(D[i]-D[i-4])+Math.abs(D[i+1]-D[i-3])+Math.abs(D[i+2]-D[i-2]);L.push([e,xx,y])}
- L.sort((a,b)=>b[0]-a[0]);const k=L.length,pick=[0,1,2,Math.floor(k*.25),Math.floor(k*.5),Math.floor(k*.75),k-1].filter((v,i,a)=>v<k&&a.indexOf(v)===i),c=mkCv(S*pick.length,S,true),cx=c.getContext('2d');pick.forEach((p,i)=>cx.drawImage(cv,L[p][1],L[p][2],S,S,i*S,0,S,S));return{c,bl:pick.map((_,i)=>[i*S,0,S,S]),own:true}}
+function cvSample(cv){const S=192,x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;if(W*H<=S*S*6||W<S||H<S){const c=mkCv(W,H);c.getContext('2d').drawImage(cv,0,0);return{c,bl:[[0,0,W,H]]}}const step=Math.max(S,Math.ceil(Math.sqrt(W*H/160)));const L=[],
+ t=mkCv(24,24),tx=t.getContext('2d',{willReadFrequently:true});for(let y=0;y+S<=H;y+=step)for(let xx=0;xx+S<=W;xx+=step){tx.drawImage(cv,xx,y,S,S,0,0,24,24);const D=tx.getImageData(0,0,24,24).data;let e=0;for(let i=4;i<D.length;i+=4)e+=Math.abs(D[i]-D[i-4])+Math.abs(D[i+1]-D[i-3])+Math.abs(D[i+2]-D[i-2]);L.push([e,xx,y])}
+ L.sort((a,b)=>b[0]-a[0]);const k=L.length,pick=[0,1,2,Math.floor(k*.25),Math.floor(k*.5),Math.floor(k*.75),k-1].filter((v,i,a)=>v<k&&a.indexOf(v)===i),c=mkCv(S*pick.length,S,true),cx=c.getContext('2d');pick.forEach((p,i)=>cx.drawImage(cv,L[p][1],L[p][2],S,S,i*S,0,S,S));freeCv(t);return{c,at:[L[0][1],L[0][2]],bl:pick.map((_,i)=>[i*S,0,S,S])}}
 function cvPlanes(cv){const D=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height).data,n=D.length/4,Y=new Float32Array(n),B=new Float32Array(n),R=new Float32Array(n);for(let i=0,j=0;i<n;i++,j+=4){const r=D[j],g=D[j+1],b=D[j+2],y=.299*r+.587*g+.114*b;Y[i]=y;B[i]=(b-y)*.564;R[i]=(r-y)*.713}return[Y,B,R]}
 function ssim(a,b,W,[x0,y0,w,h]){let sum=0,n=0;const st=Math.max(4,Math.round(Math.sqrt(w*h/9216))*4);for(let y=y0;y+8<=y0+h;y+=st)for(let x=x0;x+8<=x0+w;x+=st){let ma=0,mb=0,aa=0,bb=0,ab=0;for(let j=0;j<8;j++){let i=(y+j)*W+x;for(let k=0;k<8;k++,i++){const p=a[i],q=b[i];ma+=p;mb+=q;aa+=p*p;bb+=q*q;ab+=p*q}}ma/=64;mb/=64;const va=aa/64-ma*ma,vb=bb/64-mb*mb,c=ab/64-ma*mb;sum+=(2*ma*mb+6.5025)*(2*c+58.5225)/((ma*ma+mb*mb+6.5025)*(va+vb+58.5225));n++}return n?sum/n:1}
 /* 단색 부분의 색이 얼마나 밀렸는지 (잘린 장끼리 이음매가 보이지 않게) */
 function flatShift(A,B,W,H){const L=[];for(let y=0;y+16<=H;y+=16)for(let x=0;x+16<=W;x+=16){let lo=255,hi=0,m=[0,0,0];for(let j=0;j<16;j+=3)for(let k=0,i=(y+j)*W+x;k<16;k+=3,i+=3){const v=A[0][i];if(v<lo)lo=v;if(v>hi)hi=v;for(let c=0;c<3;c++)m[c]+=B[c][i]-A[c][i]}if(hi-lo<4)L.push(Math.max(...m.map(v=>Math.abs(v/36))))}if(L.length<4)return 0;L.sort((a,b)=>a-b);return L[Math.floor(L.length*.95)]}
-async function cvScore(S,blob){const i=await blobImg(blob),c=mkCv(S.c.width,S.c.height,true);c.getContext('2d').drawImage(i,0,0);const P=cvPlanes(c),W=c.width;S.P=S.P||cvPlanes(S.c);let tot=0,lo=1,se=0;for(let c=0;c<3;c++){const a=S.P[c],b=P[c];for(let i=0;i<a.length;i+=3){const d=a[i]-b[i];se+=d*d}}const db=10*Math.log10(65025/Math.max(.01,se/(S.P[0].length)));for(const b of S.bl){const v=.8*ssim(S.P[0],P[0],W,b)+.1*ssim(S.P[1],P[1],W,b)+.1*ssim(S.P[2],P[2],W,b);tot+=v;lo=Math.min(lo,v)}const fs=flatShift(S.P,P,W,S.c.height);freeCv(c);return{fs,m:tot/S.bl.length,lo,db}}
+async function cvScore(S,blob){const c=mkCv(S.c.width,S.c.height,true);await withImg(blob,i=>c.getContext('2d').drawImage(i,0,0));const P=cvPlanes(c),W=c.width;S.P=S.P||cvPlanes(S.c);let tot=0,lo=1,se=0;for(let c=0;c<3;c++){const a=S.P[c],b=P[c];for(let i=0;i<a.length;i+=3){const d=a[i]-b[i];se+=d*d}}const db=10*Math.log10(65025/Math.max(.01,se/(S.P[0].length)));for(const b of S.bl){const v=.8*ssim(S.P[0],P[0],W,b)+.1*ssim(S.P[1],P[1],W,b)+.1*ssim(S.P[2],P[2],W,b);tot+=v;lo=Math.min(lo,v)}const fs=flatShift(S.P,P,W,S.c.height);freeCv(c);return{fs,m:tot/S.bl.length,lo,db}}
+const softQ=s=>s.m>=.95&&s.lo>=.9&&(s.db==null||s.db>=33)&&!(s.fs>1.6);/* 잡티 많은 사진: 품질 90이면 통과 */
 const passQ=s=>s.m>=OKQ&&s.lo>=OKB&&(s.db==null||s.db>=33)&&!(s.fs>1.6);
 const PNGQ=[256,192,128,96,64,48,32,24,16,8];
 
-/* 한 장: 합격선을 지키는 가장 낮은 품질 찾기 (한 번만 계산해서 기억) */
-async function cvFloor(it,cv,fmt){const k='floor_'+fmt;if(it.cache[k]!=null)return it.cache[k];const S=it.S||(it.S=cvSample(cv));let r;
- if(fmt==='png'){r='ll';for(const n of PNGQ){if(n<32)break;const b=await cvEncode(S.c,'png',n);if(!b||!passQ(await cvScore(S,b)))break;r=n}}
- else{let lo=68,hi=96;const t=async q=>passQ(await cvScore(S,await cvEncode(S.c,fmt,q)));if(await t(lo))hi=lo;else while(hi-lo>2){const m=lo+hi>>1;if(await t(m))hi=m;else lo=m}r=hi;if(hi===96&&fmt==='webp'&&!await t(96))r='ll'}
+/* 합격선을 지키는 가장 낮은 품질 찾기 (작은 시험 조각으로만 계산) */
+async function cvFloor(it,S,fmt){const k='floor_'+fmt;if(it.cache[k]!=null)return it.cache[k];let r;const big=isBig(it),t=async(q,f)=>{const b=await cvEncode(S.c,fmt,q,0,big);return!!b&&(f||passQ)(await cvScore(S,b))};
+ if(fmt==='png'){r='ll';for(const n of PNGQ){if(n<32||!await t(n))break;r=n}}
+ else{let lo=68,hi=96;if(await t(lo))hi=lo;else if(!await t(90)&&await t(90,softQ))hi=90;else while(hi!==90&&hi-lo>2){const m=lo+hi>>1;if(await t(m))hi=m;else lo=m}r=hi;if(hi===96&&fmt==='webp'&&!isBig(it)&&!await t(96))r='ll'}
  return it.cache[k]=r}
-async function cvFull(it,cv,fmt,q){const k=fmt+'_'+q;if(it.cache[k])return it.cache[k];const b=await cvEncode(cv,fmt,q);return it.cache[k]=b?{blob:b,q,fmt}:null}
-async function cvGrade(it,r){if(r.q==='ll'){r.s={m:1,lo:1};return r}if(!r.s){const b=await cvEncode(it.S.c,r.fmt,r.q);r.s=await cvScore(it.S,b)}return r}
-async function cvOne(it){const cv=await it.draw();try{it.S=it.S||cvSample(cv);const fmt=EX.fmt;let r,stop=false,fl=null;
-  if(EX.mode==='same'){r=await cvFull(it,cv,fmt,fmt==='jpg'?98:'ll')}
-  else{fl=await cvFloor(it,cv,fmt);let f=await cvFull(it,cv,fmt,fl);if(fmt==='png'||fmt==='webp'&&it.file){const l=await cvFull(it,cv,fmt,'ll');if(l&&(!f||l.blob.size<=f.blob.size))f=l}r=f;
-   if(EX.mode==='pick'){const T=it.baseSize*(1-EX.pct/100);if(f.blob.size>T){if(EX.keep)stop=true;else r=await cvDown(it,cv,fmt,fl==='ll'&&fmt==='webp'?98:fl,T,f)}else r=await cvUp(it,cv,fmt,fl,T,f)}}
+async function cvOne(it){const fmt=EX.fmt,big=isBig(it);let cv=await it.draw();const S=cvSample(cv);
+ const full=async q=>{const k=fmt+'_'+q;if(it.cache[k])return it.cache[k];const c=cv&&cv.width?cv:cv=await it.draw(),b=await cvEncode(c,fmt,q,big);if(big)cvStop();return it.cache[k]=b?{blob:b,q,fmt}:null};
+ try{let r,stop=false;
+  if(EX.mode==='same')r=await full(fmt==='jpg'?98:'ll');
+  else{let fl=await cvFloor(it,S,fmt);r=await full(fl)||await full(fl='ll');
+   if(!big&&fl!=='ll'&&(fmt==='png'||fmt==='webp'&&it.file)){const l=await full('ll');if(l&&l.blob.size<=r.blob.size)r=l}
+   if(EX.mode==='pick'){const T=it.baseSize*(1-EX.pct/100);if(r.blob.size>T&&EX.keep)stop=true;else r=await cvTarget(it,S,fmt,fl,T,r,full,big)}}
   if(it.file&&it.type===MIME[fmt]&&r.blob.size>=it.baseSize)r={blob:it.base,q:'ll',fmt,same:true,s:{m:1,lo:1}};
-  await cvGrade(it,r);return{it,name:it.name+'.'+EXT[fmt],blob:r.blob,url:URL.createObjectURL(r.blob),w:it.w,h:it.h,q:r.q,s:r.s,stop,same:r.same}}
- finally{if(it.S&&it.S.c!==cv||!it.S)freeCv(cv);else{it.S=null;freeCv(cv)}}}
-/* 목표 용량보다 여유가 있으면 화질을 올려요 */
-async function cvUp(it,cv,fmt,fl,T,f){let best=f;if(fmt==='png'){for(const q of['ll',...PNGQ]){if(q===fl)break;const r=await cvFull(it,cv,fmt,q);if(r&&r.blob.size<=T)return r.blob.size>best.blob.size||q==='ll'?r:best}return best}
- if(fmt==='webp'&&it.file){const l=await cvFull(it,cv,fmt,'ll');if(l&&l.blob.size<=T)return l}
- let lo=typeof fl==='number'?fl:90,hi=98;for(let i=0;i<4&&hi-lo>1;i++){const m=Math.ceil((lo+hi)/2),r=await cvFull(it,cv,fmt,m);if(r.blob.size<=T){lo=m;if(r.blob.size>best.blob.size)best=r}else hi=m}return best}
-/* 화질 지키기를 끈 경우: 목표 용량까지 내려가요 */
-async function cvDown(it,cv,fmt,fl,T,f){if(fmt==='png'){let b=f;for(const q of PNGQ){if(typeof fl==='number'&&q>=fl)continue;const r=await cvFull(it,cv,fmt,q);if(r&&r.blob.size<b.blob.size)b=r;if(b.blob.size<=T)break}return b}
- let lo=5,hi=fl,best=null,min=null;for(let i=0;i<6&&hi-lo>1;i++){const m=lo+hi>>1,r=await cvFull(it,cv,fmt,m);if(!min||r.blob.size<min.blob.size)min=r;if(r.blob.size<=T){lo=m;best=r}else hi=m}return best||await cvFull(it,cv,fmt,5)}
+  if(r.q==='ll')r.s={m:1,lo:1};else if(!r.s)r.s=await cvScore(S,await cvEncode(S.c,fmt,r.q,0,big));
+  return{it,blob:r.blob,w:it.w,h:it.h,at:S.at,q:r.q,s:r.s,stop,same:r.same}}
+ finally{freeCv(S.c);S.P=null;freeCv(cv)}}
+/* 목표 용량에 맞는 품질: 조각으로 어림잡고 실제 그림은 한두 번만 압축해요 */
+async function cvTarget(it,S,fmt,fl,T,f,full,big){const up=f.blob.size<=T,sz=async q=>{const b=await cvEncode(S.c,fmt,q,0,big);return b?b.size:Infinity};
+ if(fmt==='png'){if(f.q==='ll'&&up)return f;const L=up?['ll',...PNGQ.filter(q=>q>fl)]:PNGQ.filter(q=>typeof fl!=='number'||q<fl),s0=await sz(f.q==='ll'?'ll':f.q);let best=f;for(const q of L){if(await sz(q)/s0*f.blob.size<=T*1.03||q===L[L.length-1]){const r=await full(q);if(r&&(up?r.blob.size<=T*1.03:r.blob.size<best.blob.size))best=r;if(best!==f)break}}return best}
+ let lo=up?(typeof f.q==='number'?f.q:90):5,hi=up?98:typeof f.q==='number'?f.q:98;if(hi<=lo)return f;const q0=typeof f.q==='number'?f.q:96,s0=await sz(q0),k=(f.q==='ll'?f.blob.size*.6:f.blob.size)/s0;
+ while(hi-lo>1){const m=lo+hi>>1;if(await sz(m)*k<=T)lo=m;else hi=m}
+ let r=await full(lo);for(let i=0;i<2&&r.blob.size>T*1.04&&lo>6;i++){lo=Math.max(up?q0:5,lo-(big?6:3));r=await full(lo)}return up&&r.blob.size>T*1.04?f:r}
 
 /* ---------- 화면 ---------- */
 async function ensureAssets(){const ids=new Set(doc.panels.filter(p=>p.img).map(p=>p.img.id));await Promise.all([...ids].map(loadImage));
  await Promise.all([...new Set(paintIds(doc))].map(loadPaint));
  await Promise.all(doc.objs.map(o=>useFont(o.font,o.text,o.bold)))}
 function exHeight(){return EX.trim&&!doc.pageH?Math.min(doc.h,Math.max(300,Math.ceil(contentBottom()+Math.max(doc.margin*2,120)))):doc.h}
-function exClear(){EX.run++;for(const o of EX.out)if(o)URL.revokeObjectURL(o.url);EX.out=[];for(const i of EX.items){if(i.baseUrl)URL.revokeObjectURL(i.baseUrl);if(i.S)freeCv(i.S.c)}EX.items=[]}
-function openExport(){exClear();EX.src='doc';EX.split=doc.pageH||doc.split||1280;EX.scale=1;EX.trim=!doc.pageH;EX.name=doc.title||'webtoon';EX.view=0;$('#exTitle').textContent='내보내기';renderEx();openM('#mExport');exStart(true)}
+function exClear(){exCancel();EX.out=[];EX.items=[];cmpFree()}
+function exCancel(){EX.run++;EX.busy=false;cvStop()}
+/* 결과를 지우고 '변환하기'를 기다리는 상태로 */
+function exStale(){EX.out=[];cmpFree();exPaint()}
+function openExport(){exClear();EX.src='doc';EX.split=doc.pageH||doc.split||1280;EX.scale=1;EX.trim=!doc.pageH;EX.name=doc.title||'webtoon';EX.view=0;$('#exTitle').textContent='내보내기';exPlan();renderEx();openM('#mExport')}
 function openConvert(){exClear();EX.src='file';EX.view=0;$('#exTitle').textContent='이미지 변환 · 용량 줄이기';renderEx();openM('#mExport')}
 const segB=(a,k,cur)=>a.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('');
 function renderEx(){const D=EX.src==='doc';let h='';
- if(!D)h+=`<button class="btn" id="cvPick" style="width:100%">＋ 이미지 고르기 (여러 장 가능)</button><p class="hint">JPG·PNG·WebP 등을 넣으면 원하는 형식으로 바꿔요. 사진은 기기 밖으로 나가지 않아요.${EX.items.length?` <b>${EX.items.length}장</b> 고름`:''}</p>`;
+ if(!D)h+=`<button class="btn" id="cvPick" style="width:100%">＋ 이미지 ${EX.items.length?'더 넣기':'고르기'} (여러 장 가능)</button><p class="hint">JPG·PNG·WebP 등을 넣으면 원하는 형식으로 바꿔요. 사진은 기기 밖으로 나가지 않아요.</p>`;
  h+=`<div class="fld"><label>파일 형식</label><div class="seg">${segB([['jpg','JPG'],['png','PNG'],['webp','WebP']],'fmt',EX.fmt)}</div></div><p class="hint" style="margin-top:-2px">${{jpg:'어디서나 열려요. 웹툰 올리는 곳 대부분이 받아요.',png:'글자와 선이 가장 또렷해요. 대신 용량이 커요.',webp:'같은 화질에서 용량이 가장 작은 편이에요. 안 받는 곳도 있고, 아주 어두운 단색 배경은 색이 미세하게 달라질 수 있어요. 색이 중요하면 JPG나 원본 그대로를 골라 주세요.'}[EX.fmt]}</p>
  <div class="fld"><label>용량 줄이기</label><div class="seg">${segB([['auto','알아서'],['pick','직접 정하기'],['same',EX.fmt==='jpg'?'최고 화질':'원본 그대로']],'mode',EX.mode)}</div></div>`;
  if(EX.mode==='pick')h+=`<div class="fld"><label>얼마나 줄일까요</label><div class="rv"><input type="range" min="0" max="98" value="${EX.pct}" id="exPct" aria-label="줄일 비율"><output>${EX.pct}%</output></div></div><label class="chk"><input type="checkbox" id="exKeep" ${EX.keep?'checked':''}> 화질 지키기 · 눈에 띄게 나빠지기 전에 멈춰요</label>`;
  else h+=`<p class="hint">${EX.mode==='auto'?'원본과 비교해 가며, 눈으로 차이를 알기 어려운 선까지만 줄여요.':EX.fmt==='jpg'?'JPG는 저장할 때 조금씩 변하는 형식이라 완전히 똑같을 수는 없어요. 똑같아야 하면 PNG나 WebP를 골라 주세요.':'픽셀 하나까지 원본과 똑같이 두고 파일만 더 촘촘하게 압축해요.'}</p>`;
- h+=`<div id="exSum" class="exsum"></div><div class="prog" id="exProg" hidden><i></i></div><div id="exCmp"></div><div id="exList" class="slices"></div>`;
+ h+=`<div id="exSum" class="exsum"></div><div id="exCmp"></div><div id="exList" class="slices"></div>`;
  if(D){const Hh=exHeight(),sc=EX.scale,n=EX.split?Math.ceil(Hh/EX.split):1,maxH=Math.floor(Math.min(16e6/(doc.w*sc),32000)),splits=doc.pageH?[[doc.pageH,`장마다 (${doc.pageH})`]]:[[1280,'1280'],[1600,'1600'],[2000,'2000'],[4000,'4000'],[0,'나누지 않기']];
   h+=`<details class="more" id="exMore" ${EX.more?'open':''}><summary>자르기 · 크기 · 이름 (${n}장 · 가로 ${Math.round(doc.w*sc)}px)</summary><div class="fld"><label>자를 높이</label><div><div class="chips" id="exSplit">${splits.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${EX.split===v}">${l}</button>`).join('')}</div>${doc.pageH?'':`<div class="row" style="margin-top:6px"><input type="number" id="exSplitN" min="300" max="20000" value="${EX.split||''}" placeholder="직접 입력(px)" style="max-width:160px"><span class="hint">px마다 한 장</span></div>`}</div></div>
  <div class="fld"><label>크기</label><div class="seg" id="exScale"><button data-s="1" aria-pressed="${sc===1}">원본 ${doc.w}px</button><button data-s="0.5" aria-pressed="${sc===.5}">절반 ${Math.round(doc.w/2)}px</button><button data-s="2" aria-pressed="${sc===2}">2배 ${doc.w*2}px</button></div></div>
@@ -1925,43 +1946,59 @@ function renderEx(){const D=EX.src==='doc';let h='';
  <p class="hint">세로 ${Math.round(Hh*sc).toLocaleString()}px${!EX.split&&Hh*sc>maxH?` · <span style="color:#ffd166">한 장으로는 너무 길어서 ${maxH.toLocaleString()}px마다 나눠요</span>`:''}</p></details>`}
  h+=`<div class="warn">올릴 곳의 규격을 꼭 확인해 주세요. 곳마다 너비, 장당 용량, 장 수, 받는 파일 형식이 달라요.</div>`;
  $('#exBody').innerHTML=h;exPaint()}
-function gradeTxt(s,q){if(q==='ll')return['ok','원본과 똑같음'];if(passQ(s))return['ok','눈으로 구분하기 어려움'];if(s.m>=.95&&s.lo>=.9)return['mid','확대하면 조금 보임'];return['bad','흐려진 게 보임']}
-function exPaint(){const O=EX.out,I=EX.items,done=O.filter(Boolean),sum=$('#exSum');if(!sum)return;const dis=!done.length||done.length<I.length;$('#exEach').disabled=$('#exZip').disabled=dis;
- if(!I.length){sum.innerHTML=EX.src==='doc'?'<p class="hint">준비하는 중이에요…</p>':'';$('#exCmp').innerHTML='';$('#exList').innerHTML='';return}
- if(done.length){const b=done.reduce((a,o)=>a+o.it.baseSize,0),n=done.reduce((a,o)=>a+o.blob.size,0),all=I.reduce((a,i)=>a+(i.baseSize||0),0),full=done.length===I.length,known=I.every(i=>i.baseSize),before=full?b:known?all:b/done.length*I.length,after=full?n:n/b*before,p=Math.round((1-after/before)*100),worst=done.reduce((a,o)=>o.s.m<a.s.m?o:a),g=gradeTxt(worst.s,worst.q),stop=done.some(o=>o.stop),big=done.filter(o=>o.blob.size>2097152).length;
-  sum.innerHTML=`<div class="szrow"><div><small>${EX.src==='doc'?'줄이기 전 (PNG)':'줄이기 전'}</small><b>${full?'':'약 '}${fsize(before)}</b></div><span class="arr">→</span><div class="af"><small>${FNAME[EX.fmt]}로 저장하면</small><b>${full?'':'약 '}${fsize(after)}</b></div><span class="pc ${p<0?'up':''}">${p>=0?p+'% 줄어요':-p+'% 늘어요'}</span></div>
-  <p class="gr ${g[0]}">화질: ${g[1]}${worst.q!=='ll'?` <small>(원본과 ${(worst.s.m*100).toFixed(1)}% 일치)</small>`:''}</p>${stop?`<p class="hint">🛡️ 화질을 지키려고 ${p}%에서 멈췄어요. 더 줄이려면 화질 지키기를 끄거나 WebP를 골라 보세요.</p>`:''}${p<0?`<p class="hint">이미 잘 압축된 이미지라 화질을 지키면서 ${FNAME[EX.fmt]}로 바꾸면 오히려 커져요. 원본을 그대로 쓰거나 ${EX.fmt==='webp'?'JPG를':'WebP를'} 골라 보세요.</p>`:''}${done.every(o=>o.same)?'<p class="hint">이미 충분히 작은 이미지라 원본을 그대로 저장해요.</p>':''}${big?`<p class="hint" style="color:#ffd166">2MB가 넘는 장이 ${big}장 있어요.</p>`:''}`}
- else sum.innerHTML='<p class="hint">용량을 계산하는 중이에요…</p>';
- $('#exList').innerHTML=I.length<2&&EX.src==='doc'&&!done.length?'':I.map((it,i)=>{const o=O[i],mb=o&&o.blob.size>2097152;return`<button class="slice${mb?' big':''}" data-i="${i}" aria-pressed="${EX.view===i}">${it.baseUrl?`<img src="${it.baseUrl}" alt="${i+1}번째 장">`:'<span class="sk"></span>'}<b>${i+1}번</b> · ${it.w}×${it.h}<br>${o?`${fsize(it.baseSize)} → <b>${fsize(o.blob.size)}</b>`:'계산 중…'}</button>`}).join('');exCmpPaint()}
+const fmtLossy=()=>EX.fmt!=='png';
+function gradeTxt(s,q){if(q==='ll')return['ok','원본과 똑같음'];if(passQ(s)||q>=90&&fmtLossy()&&softQ(s))return['ok','눈으로 구분하기 어려움'];if(s.m>=.95&&s.lo>=.9)return['mid','확대하면 조금 보임'];return['bad','흐려진 게 보임']}
+const sumB=a=>a.reduce((x,y)=>x+y,0);
+function exPaint(){const O=EX.out,I=EX.items,sum=$('#exSum');if(!sum)return;const ok=exReady(),go=$('#exGo');
+ go.hidden=!I.length;go.textContent=EX.busy?'멈추기':ok?'다시 변환':'변환하기';go.className='btn'+(ok||EX.busy?'':' pri');$('#exEach').hidden=$('#exZip').hidden=!ok;$('#exEach').textContent=I.length>1?'한 장씩 저장':'저장';$('#exZip').hidden=!ok||I.length<2;$('#exBody').classList.toggle('busy',!!EX.busy);
+ if(!I.length){sum.innerHTML='';$('#exCmp').innerHTML='';$('#exList').innerHTML='';return}
+ if(EX.busy)sum.innerHTML=`<p class="gr" id="exMsg" style="margin:0">변환하는 중 · <span id="exNo">0 / ${I.length}장</span></p><div class="prog" id="exProg"><i></i></div><p class="hint">다 끝나면 결과를 한꺼번에 보여 드려요. 이 화면을 켜 둔 채로 기다려 주세요.</p>`;
+ else if(!ok){const b=EX.src==='file'?sumB(I.map(i=>i.baseSize)):0;sum.innerHTML=`<p class="gr" style="margin:0">${I.length}장${b?` · 지금 ${fsize(b)}`:''}</p>${b&&EX.mode==='pick'?`<p class="hint">목표: 약 <b>${fsize(b*(1-EX.pct/100))}</b>까지 줄이기</p>`:''}<p class="hint">${EX.err?`<span style="color:#ff8f9f">${EX.err}</span>`:'설정을 고른 뒤 <b>변환하기</b>를 누르면 모든 이미지를 한 번에 변환해요.'}</p>`}
+ else{const before=sumB(O.map(o=>o.it.baseSize)),after=sumB(O.map(o=>o.blob.size)),p=Math.round((1-after/before)*100),worst=O.reduce((a,o)=>o.s.m<a.s.m?o:a),g=gradeTxt(worst.s,worst.q),stop=O.some(o=>o.stop),big=O.filter(o=>o.blob.size>2097152).length;
+  sum.innerHTML=`<div class="szrow"><div><small>${EX.src==='doc'?'줄이기 전 (PNG)':'줄이기 전'} · ${O.length}장</small><b>${fsize(before)}</b></div><span class="arr">→</span><div class="af"><small>${FNAME[EX.fmt]}로 저장하면</small><b>${fsize(after)}</b></div><span class="pc ${p<0?'up':''}">${p>=0?p+'% 줄었어요':-p+'% 늘었어요'}</span></div>
+  <p class="gr ${g[0]}">화질: ${g[1]}${worst.q!=='ll'?` <small>(원본과 ${(worst.s.m*100).toFixed(1)}% 일치)</small>`:''}</p>${stop?`<p class="hint">🛡️ 화질을 지키려고 ${p}%에서 멈췄어요. 더 줄이려면 화질 지키기를 끄거나 WebP를 골라 보세요.</p>`:''}${p<0?`<p class="hint">이미 잘 압축된 이미지라 화질을 지키면서 ${FNAME[EX.fmt]}로 바꾸면 오히려 커져요. 원본을 그대로 쓰거나 ${EX.fmt==='webp'?'JPG를':'WebP를'} 골라 보세요.</p>`:''}${O.every(o=>o.same)?'<p class="hint">이미 충분히 작은 이미지라 원본을 그대로 저장해요.</p>':''}${big?`<p class="hint" style="color:#ffd166">2MB가 넘는 장이 ${big}장 있어요.</p>`:''}`}
+ const show=ok||EX.src==='file';$('#exList').innerHTML=show?I.map((it,i)=>{const o=ok&&O[i],mb=o&&o.blob.size>2097152;return`<div class="slw"><button class="slice${mb?' big':''}" data-i="${i}" aria-pressed="${ok&&EX.view===i}">${it.thumb?`<img src="${it.thumb}" alt="${i+1}번째 장">`:'<span class="sk"></span>'}<b>${i+1}번</b> · ${it.w}×${it.h}<br>${o?`${fsize(it.baseSize)} → <b>${fsize(o.blob.size)}</b>`:fsize(it.baseSize)}</button>${!ok&&!EX.busy&&it.file?`<button class="slx" data-rm="${i}" aria-label="${i+1}번 빼기">×</button>`:''}</div>`}).join(''):'';
+ if(ok)exCmpPaint();else{$('#exCmp').innerHTML='';$('#exCmp').dataset.k=''}}
+const CMP={u:[]};function cmpFree(){for(const u of CMP.u)URL.revokeObjectURL(u);CMP.u=[];CMP.k=''}
+/* 큰 사진은 통째로 띄우지 않고, 맞춤은 줄인 그림 · 확대는 가장 복잡한 곳만 잘라서 보여요 */
+async function cmpPics(o){const crop=EX.zoom>1&&isBig(o.it),k=[EX.run,EX.view,crop].join();if(CMP.k===k)return CMP;const a=o.it.base,b=o.blob,W=o.w,H=o.h;let r=[a,b],w=W,h=H;
+ if(isBig(o.it)){const f=async bl=>{let c;await withImg(bl,(i,iw)=>{if(crop){w=Math.min(1000,W);h=Math.min(1000,H);const at=o.at||[0,0],x=clamp(at[0]-400,0,W-w),y=clamp(at[1]-400,0,H-h),s=iw/W;c=mkCv(w,h);c.getContext('2d').drawImage(i,x*s,y*s,w*s,h*s,0,0,w,h)}else{const s=Math.min(1,1000/Math.max(W,H));w=Math.round(W*s);h=Math.round(H*s);c=mkCv(w,h);c.getContext('2d').drawImage(i,0,0,w,h)}});const q=await new Promise(z=>c.toBlob(z,'image/png'));freeCv(c);return q};r=[await f(a),await f(b)]}
+ cmpFree();CMP.u=r.map(x=>URL.createObjectURL(x));CMP.k=k;CMP.w=w;CMP.h=h;CMP.crop=crop;return CMP}
 function cmpCut(){const n=$('#cmpBox');if(!n)return;const W=n.firstElementChild.offsetWidth||1,p=clamp((n.scrollLeft+n.clientWidth*EX.cut/100)/W*100,0,100);$('#cmpB').style.clipPath=`inset(0 0 0 ${p}%)`;$('#cmpL').style.left=p+'%'}
-function exCmpPaint(){const o=EX.out[EX.view],b=$('#exCmp');if(!b)return;if(!o){if(!EX.items.length)b.innerHTML='';b.dataset.k='';return}const k=o.url+EX.zoom;if(b.dataset.k===k)return;const old=$('#cmpBox'),st=old?[old.scrollTop,old.scrollLeft]:[0,0];b.dataset.k=k;
- b.innerHTML=`<div class="cmph"><b>화질 비교 · ${EX.view+1}번</b><div class="seg cmpz">${segB([[1,'맞춤'],[2,'2배'],[4,'4배']],'z',EX.zoom)}</div></div><div class="cmpbox" id="cmpBox"><div class="cmpin" style="width:${EX.zoom*100}%;aspect-ratio:${o.w}/${o.h}"><img src="${o.it.baseUrl}" alt="원본"><img id="cmpB" src="${o.url}" alt="줄인 그림" style="clip-path:inset(0 0 0 ${EX.cut}%)"><i id="cmpL" style="left:${EX.cut}%"></i></div></div><div class="cmpr"><span>원본 ${fsize(o.it.baseSize)}</span><input type="range" min="0" max="100" value="${EX.cut}" id="cmpCut" aria-label="원본과 줄인 그림 나눠 보기"><span>줄임 ${fsize(o.blob.size)}</span></div><button class="btn sm" id="exOne" style="width:100%">이 장만 저장</button>`;const n=$('#cmpBox');n.scrollTop=st[0];n.scrollLeft=st[1];n.onscroll=cmpCut;cmpCut()}
+async function exCmpPaint(){const o=EX.out[EX.view],b=$('#exCmp');if(!b||!o)return;const run=EX.run,vw=EX.view,z=EX.zoom,C=await cmpPics(o).catch(()=>null);if(!C||run!==EX.run||vw!==EX.view||z!==EX.zoom||!$('#exCmp'))return;const old=$('#cmpBox'),st=old?[old.scrollTop,old.scrollLeft]:[0,0],wid=C.crop?z*50:z*100;
+ b.innerHTML=`<div class="cmph"><b>화질 비교 · ${vw+1}번</b><div class="seg cmpz">${segB([[1,'맞춤'],[2,'2배'],[4,'4배']],'z',z)}</div></div>${C.crop?'<p class="hint" style="margin:0 0 6px">큰 사진이라 가장 복잡한 부분만 확대해서 보여요.</p>':''}<div class="cmpbox" id="cmpBox"><div class="cmpin" style="width:${wid}%;aspect-ratio:${C.w}/${C.h}"><img src="${C.u[0]}" alt="원본"><img id="cmpB" src="${C.u[1]}" alt="줄인 그림"><i id="cmpL"></i></div></div><div class="cmpr"><span>원본 ${fsize(o.it.baseSize)}</span><input type="range" min="0" max="100" value="${EX.cut}" id="cmpCut" aria-label="원본과 줄인 그림 나눠 보기"><span>줄임 ${fsize(o.blob.size)}</span></div>${EX.items.length>1?'<button class="btn sm" id="exOne" style="width:100%">이 장만 저장</button>':''}`;const n=$('#cmpBox');n.scrollTop=st[0];n.scrollLeft=st[1];n.onscroll=cmpCut;cmpCut()}
 
 /* ---------- 계산 ---------- */
-async function exItemsDoc(run){keepEx();await ensureAssets();if(run!==EX.run)return;const d=doc,Hh=exHeight(),sc=EX.scale,maxH=Math.max(500,Math.floor(Math.min(16e6/(d.w*sc),32000)/sc));let S=EX.split||Hh;if(S>maxH)S=maxH;const n=Math.ceil(Hh/S);
+function exPlan(){keepEx();const d=doc,Hh=exHeight(),sc=EX.scale,maxH=Math.max(500,Math.floor(Math.min(16e6/(d.w*sc),32000)/sc));let S=EX.split||Hh;if(S>maxH)S=maxH;const n=Math.ceil(Hh/S);
  EX.items=Array.from({length:n},(_,i)=>{const y0=i*S,h=Math.min(S,Hh-y0),w=Math.round(d.w*sc),H=Math.max(1,Math.round(h*sc));return{no:i,w,h:H,cache:{},draw(){const c=mkCv(w,H),x=c.getContext('2d');x.scale(sc,sc);x.translate(0,-y0);drawDoc(x,d,{view:{x:0,y:y0,w:d.w,h}});return c}}})}
 function exNames(){const safe=(EX.name||'webtoon').replace(/[\\/:*?"<>|]+/g,'_').trim()||'webtoon';if(EX.src==='doc')EX.items.forEach((it,i)=>{it.name=`${safe}_${String(i+1).padStart(2,'0')}`})}
-let exT;
-function exStart(fresh){const run=++EX.run;clearTimeout(exT);return new Promise(res=>{exT=setTimeout(()=>(EX.chain=(EX.chain||Promise.resolve()).catch(()=>0).then(()=>run===EX.run?exWork(run,fresh):null)).then(res,e=>{if(run===EX.run){$('#exProg').hidden=true;$('#exSum').innerHTML='<p class="warn">변환하지 못했어요. 자르는 높이나 크기를 줄여서 다시 해 보세요.</p>'}console.error(e);res(null)}),fresh?0:250)})}
-async function exWork(run,fresh){if(fresh&&EX.src==='doc'){for(const i of EX.items)if(i.baseUrl)URL.revokeObjectURL(i.baseUrl);EX.items=[];await exItemsDoc(run)}if(run!==EX.run||!EX.items.length)return null;exNames();for(const o of EX.out)if(o)URL.revokeObjectURL(o.url);EX.out=[];EX.view=Math.min(EX.view,EX.items.length-1);const I=EX.items,pr=$('#exProg');pr.hidden=false;pr.firstElementChild.style.width='0';exPaint();
- const ord=[EX.view,...I.keys()].filter((v,i,a)=>a.indexOf(v)===i);let k=0;for(const i of ord){const it=I[i];if(!it.base){const c=await it.draw();it.base=await new Promise(r=>c.toBlob(r,'image/png'));freeCv(c);it.baseSize=it.base.size;it.baseUrl=URL.createObjectURL(it.base)}
-  const o=await cvOne(it);if(run!==EX.run){URL.revokeObjectURL(o.url);return null}EX.out[i]=o;k++;const p=$('#exProg');if(p)p.firstElementChild.style.width=k/I.length*100+'%';exPaint();await new Promise(r=>setTimeout(r,0))}
- const p=$('#exProg');if(p)p.hidden=true;return EX.out}
-async function makeSlices(){return exStart(true)}
-async function cvAdd(files){let bad=0;const names=new Set(EX.items.map(i=>i.name));for(const f of files){try{const im=await blobImg(f);let w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw 0;const k=Math.min(1,Math.sqrt(16e6/(w*h)),16000/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);if(k<1)toast('너무 큰 이미지는 1600만 화소로 줄여서 바꿔요',2600);let nm=f.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'_')||'image',b=nm,n=2;while(names.has(nm))nm=b+'_'+n++;names.add(nm);
-   EX.items.push({file:true,name:nm,type:k<1?'':f.type,w,h,cache:{},base:f,baseSize:f.size,baseUrl:URL.createObjectURL(f),async draw(){const i=await blobImg(f),c=mkCv(w,h,EX.fmt==='jpg');c.getContext('2d').drawImage(i,0,0,w,h);return c}})}catch(e){bad++}}
- if(bad)toast(`${bad}장은 열 수 없는 형식이에요`,2400);renderEx();if(EX.items.length)exStart()}
+async function mkThumb(src,w,h){const s=Math.min(1,220/Math.max(w,h)*1.4),c=mkCv(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);const u=c.toDataURL('image/png');freeCv(c);return u}
+/* 변환하기: 넣은 이미지를 한 번에 처리하고, 다 끝나면 결과를 보여요 */
+async function exRun(){if(EX.busy||!EX.items.length)return null;const run=++EX.run,I=EX.items,out=[];EX.busy=true;EX.err='';EX.out=[];EX.view=0;cmpFree();renderEx();
+ try{if(EX.src==='doc')await ensureAssets();exNames();for(let i=0;i<I.length;i++){const it=I[i];if(run!==EX.run)return null;
+   if(!it.base){const c=await it.draw();it.base=await new Promise(r=>c.toBlob(r,'image/png'));it.baseSize=it.base.size;it.thumb=await mkThumb(c,it.w,it.h);freeCv(c)}
+   out.push(await cvOne(it));if(run!==EX.run)return null;const p=$('#exProg');if(p){p.firstElementChild.style.width=(i+1)/I.length*100+'%';$('#exNo').textContent=`${i+1} / ${I.length}장`}await new Promise(r=>setTimeout(r,isBig(it)?60:0))}
+  EX.out=out;return out}
+ catch(e){if(run===EX.run){console.error(e);EX.err='변환하지 못한 이미지가 있어요. 장수를 줄이거나 다른 형식으로 다시 해 보세요.'}return null}
+ finally{if(run===EX.run){EX.busy=false;cvStop();renderEx()}}}
+async function makeSlices(){exPlan();return exRun()}
+async function cvAdd(files){let bad=0,cut=0;const names=new Set(EX.items.map(i=>i.name)),MAXP=isMobile()?12.3e6:16e6;EX.err='';const b0=$('#cvPick');if(b0){b0.disabled=true;b0.textContent='이미지를 여는 중…'}
+ for(const f of files){try{await withImg(f,async(im,w,h)=>{if(!w||!h)throw 0;const k=Math.min(1,Math.sqrt(MAXP/(w*h)),16000/Math.max(w,h));if(k<1)cut++;w=Math.round(w*k);h=Math.round(h*k);let nm=f.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'_')||'image',b=nm,n=2;while(names.has(nm))nm=b+'_'+n++;names.add(nm);
+   EX.items.push({file:true,name:nm,type:k<1?'':f.type,w,h,cache:{},base:f,baseSize:f.size,thumb:await mkThumb(im,w,h),async draw(){const c=mkCv(w,h,EX.fmt==='jpg');await withImg(f,i=>c.getContext('2d').drawImage(i,0,0,w,h));return c}})})}catch(e){bad++}}
+ if(bad)toast(`${bad}장은 열 수 없는 형식이에요`,2400);else if(cut)toast(`아주 큰 이미지 ${cut}장은 ${Math.round(MAXP/1e6)*100}만 화소로 맞춰서 바꿔요`,2800);EX.out=[];renderEx()}
 
 function keepEx(){const n=$('#exName');if(n)EX.name=n.value}
-$('#exBody').addEventListener('click',e=>{const s=e.target.closest('.slice');if(s){EX.view=+s.dataset.i;$$('#exList .slice').forEach((b,i)=>b.setAttribute('aria-pressed',i===EX.view));exCmpPaint();$('#exCmp').scrollIntoView({block:'nearest',behavior:'smooth'});return}
- const b=e.target.closest('button');if(!b)return;keepEx();if(b.id==='cvPick'){$('#fConv').value='';$('#fConv').click();return}if(b.id==='exOne'){const o=EX.out[EX.view];if(o){exNames();download(o.blob,o.it.name+'.'+EXT[EX.fmt])}return}
+$('#exBody').addEventListener('click',e=>{const s=e.target.closest('.slice');if(s){if(!exReady())return;EX.view=+s.dataset.i;$$('#exList .slice').forEach((b,i)=>b.setAttribute('aria-pressed',i===EX.view));exCmpPaint();$('#exCmp').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const b=e.target.closest('button');if(!b||EX.busy)return;keepEx();if(b.dataset.rm){EX.items.splice(+b.dataset.rm,1);exStale();renderEx();return}if(b.id==='cvPick'){$('#fConv').value='';$('#fConv').click();return}if(b.id==='exOne'){const o=EX.out[EX.view];if(o){exNames();download(o.blob,o.it.name+'.'+EXT[EX.fmt])}return}
  if(b.dataset.z){EX.zoom=+b.dataset.z;exCmpPaint();return}
- let fresh=false;if(b.dataset.fmt){if(EX.fmt===b.dataset.fmt)return;EX.fmt=b.dataset.fmt;for(const i of EX.items)i.S=null}else if(b.dataset.mode){EX.mode=b.dataset.mode}else if(b.closest('#exSplit')){EX.split=+b.dataset.v;fresh=true}else if(b.closest('#exScale')){EX.scale=+b.dataset.s;fresh=true}else return;
- const m=$('#exMore');EX.more=m&&m.open;renderEx();exStart(fresh)});
-$('#exBody').addEventListener('input',e=>{const t=e.target;if(t.id==='exPct'){EX.pct=+t.value;t.nextElementSibling.textContent=EX.pct+'%';exStart()}else if(t.id==='exName')EX.name=t.value;else if(t.id==='cmpCut'){EX.cut=+t.value;cmpCut()}});
-$('#exBody').addEventListener('change',e=>{const t=e.target;if(t.id==='exKeep'){EX.keep=t.checked;exStart()}else if(t.id==='exSplitN'){const v=+t.value;if(v>=300){EX.split=v;EX.more=true;renderEx();exStart(true)}}else if(t.id==='exTrim'){EX.trim=t.checked;EX.more=true;renderEx();exStart(true)}});
+ let fresh=false;if(b.dataset.fmt){if(EX.fmt===b.dataset.fmt)return;EX.fmt=b.dataset.fmt;}else if(b.dataset.mode){EX.mode=b.dataset.mode}else if(b.closest('#exSplit')){EX.split=+b.dataset.v;fresh=true}else if(b.closest('#exScale')){EX.scale=+b.dataset.s;fresh=true}else return;
+ const m=$('#exMore');EX.more=m&&m.open;EX.err='';if(fresh)exPlan();EX.out=[];cmpFree();renderEx()});
+$('#exBody').addEventListener('input',e=>{const t=e.target;if(t.id==='exPct'){EX.pct=+t.value;t.nextElementSibling.textContent=EX.pct+'%';exStale()}else if(t.id==='exName')EX.name=t.value;else if(t.id==='cmpCut'){EX.cut=+t.value;cmpCut()}});
+$('#exBody').addEventListener('change',e=>{const t=e.target;if(t.id==='exKeep'){EX.keep=t.checked;exStale()}else if(t.id==='exSplitN'){const v=+t.value;if(v>=300){EX.split=v;EX.more=true;exPlan();EX.out=[];renderEx()}}else if(t.id==='exTrim'){EX.trim=t.checked;EX.more=true;exPlan();EX.out=[];renderEx()}});
 $('#fConv').addEventListener('change',e=>{const f=[...e.target.files];if(f.length)cvAdd(f)});
-const exReady=()=>EX.items.length&&EX.items.every((_,i)=>EX.out[i]);
+function exReady(){return!EX.busy&&EX.items.length>0&&EX.out.length===EX.items.length}
+$('#exGo').onclick=()=>{if(EX.busy){exCancel();EX.out=[];renderEx();toast('변환을 멈췄어요',1200)}else exRun()};
+$('#mExport').addEventListener('click',e=>{if((e.target.closest('[data-close]')||e.target.id==='mExport')&&EX.busy)exCancel()});
 $('#exZip').onclick=async()=>{if(!exReady())return;keepEx();exNames();const z=await makeZip(EX.out.map(o=>({name:o.it.name+'.'+EXT[EX.fmt],blob:o.blob})));download(z,(EX.src==='doc'?EX.items[0].name.replace(/_01$/,''):'변환한 이미지')+'.zip');toast('ZIP 파일을 저장했어요')};
 $('#exEach').onclick=async()=>{if(!exReady())return;keepEx();exNames();const L=EX.out.slice(),x=EXT[EX.fmt];for(const o of L){download(o.blob,o.it.name+'.'+x);await new Promise(r=>setTimeout(r,350))}toast(`${L.length}장을 저장했어요`)};
 $('#bExport').onclick=openExport;$('#hConv').onclick=openConvert;
