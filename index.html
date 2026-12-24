@@ -200,6 +200,9 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
 @media(max-width:899px){#toast{bottom:auto;top:calc(var(--top) + 52px + env(safe-area-inset-top));height:auto;width:max-content;max-width:calc(100% - 24px);font-size:13px;line-height:1.4;padding:8px 14px}}
 .prog{height:6px;border-radius:9px;background:#14151a;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--mt);width:0;transition:width .2s}
 .seg [data-mode]{white-space:nowrap;padding-left:4px;padding-right:4px;flex:1 1 auto}
+.cutsc{height:min(56vh,460px);overflow:auto;border:1px solid var(--ln);border-radius:12px;background:#14151a;overscroll-behavior:contain}.cutin{position:relative;width:min(240px,72%);margin:0 auto;padding:0}.cutin canvas{display:block;width:100%;pointer-events:none}
+.cutl{position:absolute;left:-6px;right:-6px;height:0;border-top:2px dashed #ff6f91;--c:#ff6f91}.cutl.bad{border-color:#ffd166;--c:#ffd166}.cutl.on{z-index:2;border-top-style:solid}.cutl span{position:absolute;left:0;top:3px;background:var(--c);color:#2b0a14;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;pointer-events:none}.cutl button{position:absolute;right:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:3px solid #14151a;background:var(--c);color:#2b0a14;font-size:18px;font-weight:900;touch-action:none;cursor:ns-resize;padding:0;user-select:none;-webkit-user-select:none}
+.busy .cutl button{pointer-events:none;opacity:.4}
 </style>
 </head>
 <body>
@@ -324,7 +327,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;font-size:13.5p
   <li><b>말풍선 · 글자</b> · 캔버스를 누른 곳에 생겨요. 말풍선 모양은 18가지, 글꼴은 160가지가 넘어요. 꼬리 끝의 점을 끌어 말하는 사람 쪽으로 향하게 해요.</li>
   <li><b>미리보기</b> · 맨 위부터 독자처럼 내려 읽어 봐요. 미리보기를 끄기 전에는 다른 곳을 누를 수 없어요.</li>
   <li><b>초기화</b> · 오른쪽 위 ⋯ 메뉴나 작품 설정 맨 아래에서 빈 캔버스로 되돌려요. 실수했다면 되돌리기(↶)로 살릴 수 있어요.</li>
-  <li><b>내보내기</b> · 플랫폼에 맞는 높이로 잘라 JPG·PNG·WebP로 저장해요. 용량을 얼마나 줄일지 정하고, <b>변환하기</b>를 누르면 줄어든 용량과 화질을 비교해 볼 수 있어요. 첫 화면의 <b>이미지 변환</b>으로 다른 사진도 바꿔요. 작업은 이 기기 브라우저에 자동 저장돼요.</li>
+  <li><b>내보내기</b> · 컷과 말풍선이 없는 곳에서 잘라 JPG·PNG·WebP로 저장해요. <b>자르는 위치 보기 · 옮기기</b>에서 선을 끌어 바꿀 수 있어요. 용량을 얼마나 줄일지 정하고, <b>변환하기</b>를 누르면 줄어든 용량과 화질을 비교해 볼 수 있어요. 첫 화면의 <b>이미지 변환</b>으로 다른 사진도 바꿔요. 작업은 이 기기 브라우저에 자동 저장돼요.</li>
  </ol><p class="hint">두 손가락: 화면 확대·이동 · 컴퓨터: Ctrl+휠 확대, Ctrl+Z 되돌리기, Delete 삭제, 방향키 1px 이동</p></div>
 </div></div>
 
@@ -1080,7 +1083,7 @@ function draw(){if(!doc)return;V.dpr=Math.min(window.devicePixelRatio||1,2.5);co
  if(doc.pageH){ctx.strokeStyle='rgba(54,214,195,.9)';ctx.lineWidth=2*px;for(let y=doc.pageH,i=2;y<doc.h;y+=doc.pageH,i++){ctx.beginPath();ctx.moveTo(-14*px,y);ctx.lineTo(doc.w+14*px,y);ctx.stroke()}
   ctx.fillStyle='#36d6c3';ctx.textAlign='right';for(let y=0,i=1;y<doc.h;y+=doc.pageH,i++)ctx.fillText(i+'장',-6*px,y+16*px)}
  else if(doc.guides&&doc.split>0){ctx.strokeStyle='rgba(255,111,145,.75)';ctx.setLineDash([8*px,6*px]);ctx.lineWidth=1.4*px;ctx.fillStyle='#ff6f91';ctx.textAlign='left';
-  for(let y=doc.split,i=1;y<doc.h;y+=doc.split,i++){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(doc.w,y);ctx.stroke();ctx.fillText(`${i} | ${i+1}`,doc.w+6*px,y+5*px)}ctx.setLineDash([])}
+  guideLines().forEach((y,j)=>{const i=j+1;ctx.strokeStyle=ctx.fillStyle=GL.bad[j]?'#ffd166':'#ff6f91';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(doc.w,y);ctx.stroke();ctx.fillText(`${i} | ${i+1}`,doc.w+6*px,y+5*px)});ctx.setLineDash([])}
  if(doc.phone){const ph=doc.w*19.5/9,y=clamp(vr.y+20*px,0,Math.max(0,doc.h-ph));ctx.strokeStyle='rgba(255,209,102,.95)';ctx.lineWidth=2*px;ctx.setLineDash([10*px,6*px]);ctx.strokeRect(1*px,y,doc.w-2*px,ph);ctx.setLineDash([]);ctx.fillStyle='#ffd166';ctx.textAlign='left';ctx.fillText('폰 한 화면',6*px,y-4*px)}
  ctx.restore();
  /* 칸 자르기 · 그리기 미리보기 */
@@ -1316,7 +1319,7 @@ function renderProps(){const p=selPanel(),o=selObj(),B=$('#propsBody'),T=$('#pro
   h+=`<div class="sec"><h4>캔버스</h4><p class="hint" style="margin-top:0">가로 ${doc.w}px · 세로 ${doc.h.toLocaleString()}px${doc.pageH?` · ${Math.round(doc.h/doc.pageH)}장`:''}</p><div class="grid3"><button class="btn sm" data-a="hplus">${doc.pageH?'＋1장':'＋1000px'}</button><button class="btn sm" data-a="hminus">${doc.pageH?'－1장':'－1000px'}</button><button class="btn sm" data-a="trim">빈 곳 정리</button></div></div>`;
   h+=`<div class="sec"><h4>여백 · 간격</h4>${F.range('양옆 여백','d.margin',0,Math.round(doc.w*.2),1,doc.margin,'px')}${F.range('좌우 칸 사이','d.gx',0,100,1,doc.gx,'px')}${F.range('위아래 칸 사이','d.gy',0,100,1,doc.gy,'px')}${doc.pageH?'':F.range('칸 묶음 사이','d.gap',0,600,5,doc.gap,'px')}<p class="hint">바꾼 간격은 앞으로 추가하거나 나누는 칸에 적용돼요.</p></div>`;
   h+=`<div class="sec"><h4>새 칸 기본 모양</h4>${F.range('테두리 두께','d.bw',0,24,1,doc.bw,'px')}${F.color('테두리 색','d.bc',doc.bc)}${F.range('모서리 둥글게','d.rad',0,80,1,doc.rad||0,'px')}<button class="btn sm" style="width:100%;margin-top:4px" data-a="applyall">지금 있는 칸 모두에 적용</button></div>`;
-  h+=`<div class="sec"><h4>보기</h4>${doc.pageH?'':F.chk('내보낼 때 잘리는 선 보기','d.guides',doc.guides)+(doc.guides?F.num('자를 높이(px)','d.split',doc.split,300,20000):'')}${F.chk('폰 한 화면 크기 보기','d.phone',doc.phone)}</div>`;
+  h+=`<div class="sec"><h4>보기</h4>${doc.pageH?'':F.chk('내보낼 때 잘리는 선 보기','d.guides',doc.guides)+(doc.guides?F.num('한 장 최대 높이(px)','d.split',doc.split,300,20000):'')}${F.chk('폰 한 화면 크기 보기','d.phone',doc.phone)}</div>`;
   h+=`<div class="sec"><h4>초기화</h4><button class="btn sm del" data-a="reset" style="width:100%">빈 캔버스로 초기화</button><p class="hint">칸·사진·말풍선·배경·레이어를 모두 지워요. 되돌리기(↶)로 살릴 수 있어요.</p></div>`}
  B.innerHTML=h;
  renderQuick()}
@@ -1894,7 +1897,7 @@ function hideAlpha(cv,fix){const x=cv.getContext('2d',{willReadFrequently:true})
 
 /* ================= 내보내기 · 이미지 변환 (JPG · PNG · WebP) =================
    줄인 그림을 원본과 직접 비교 측정(SSIM)해서, 눈에 띄게 나빠지기 전에 멈춰요 */
-const EX={src:'doc',fmt:'jpg',mode:'auto',pct:80,keep:true,exif:true,split:0,scale:1,trim:true,name:'',items:[],out:[],run:0,view:0,zoom:1,cut:50};
+const EX={src:'doc',fmt:'jpg',mode:'auto',pct:80,keep:true,exif:true,smart:true,cuts:[],man:null,showCut:false,wait:false,split:0,scale:1,trim:true,name:'',items:[],out:[],run:0,view:0,zoom:1,cut:50};
 const CV={w:null,n:0,wait:new Map(),sent:{}};
 const EXT={jpg:'jpg',png:'png',webp:'webp'},MIME={jpg:'image/jpeg',png:'image/png',webp:'image/webp'},FNAME={jpg:'JPG',png:'PNG',webp:'WebP'};
 const OKQ=.985,OKB=.965;/* 평균 / 가장 나쁜 부분의 합격선 */
@@ -1961,11 +1964,14 @@ async function ensureAssets(){const ids=new Set(doc.panels.filter(p=>p.img).map(
  await Promise.all([...new Set(paintIds(doc))].map(loadPaint));
  await Promise.all(doc.objs.map(o=>useFont(o.font,o.text,o.bold)))}
 function exHeight(){return EX.trim&&!doc.pageH?Math.min(doc.h,Math.max(300,Math.ceil(contentBottom()+Math.max(doc.margin*2,120)))):doc.h}
-function exClear(){exCancel();EX.out=[];EX.items=[];cmpFree()}
+function exClear(){exCancel();CUT.job++;cutFree();EX.wait=false;EX.out=[];EX.items=[];cmpFree()}
 function exCancel(){EX.run++;EX.busy=false;cvStop()}
 /* 결과를 지우고 '변환하기'를 기다리는 상태로 */
 function exStale(){EX.out=[];cmpFree();exPaint()}
-function openExport(){exClear();EX.src='doc';EX.split=doc.pageH||doc.split||1280;EX.scale=1;EX.trim=!doc.pageH;EX.name=doc.title||'webtoon';EX.view=0;$('#exTitle').textContent='내보내기';exPlan();renderEx();openM('#mExport')}
+function openExport(){exClear();EX.src='doc';EX.split=doc.pageH||doc.split||1280;EX.scale=1;EX.trim=!doc.pageH;EX.name=doc.title||'webtoon';EX.view=0;$('#exTitle').textContent='내보내기';EX.items=[];EX.cuts=[];CUT.A=null;EX.wait=!doc.pageH;if(!EX.wait)exPlan();renderEx();openM('#mExport');return cutReady()}
+/* 글꼴과 사진을 다 불러온 뒤에 칸·말풍선 자리를 재요 */
+async function cutReady(){if(EX.src!=='doc'||doc.pageH||CUT.A)return;const job=++CUT.job;let A=null;try{await ensureAssets();if(job!==CUT.job)return;A=await cutScan(doc,job);if(job!==CUT.job)return}catch(e){console.error(e);if(job!==CUT.job)return;EX.smart=false}
+ CUT.A=A;EX.wait=false;exPlan();renderEx()}
 function openConvert(){exClear();EX.src='file';EX.view=0;$('#exTitle').textContent='이미지 변환 · 용량 줄이기';renderEx();openM('#mExport')}
 const segB=(a,k,cur)=>a.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('');
 function renderEx(){const D=EX.src==='doc';let h='';
@@ -1976,26 +1982,27 @@ function renderEx(){const D=EX.src==='doc';let h='';
  else h+=`<p class="hint">${EX.mode==='auto'?'원본과 비교해 가며, 눈으로 차이를 알기 어려운 선까지만 줄여요.':EX.fmt==='jpg'?'JPG는 저장할 때 조금씩 변하는 형식이라 완전히 똑같을 수는 없어요. 똑같아야 하면 PNG나 WebP를 골라 주세요.':'픽셀 하나까지 원본과 똑같이 두고 파일만 더 촘촘하게 압축해요.'}</p>`;
  if(!D)h+=`<label class="chk"><input type="checkbox" id="exExif" ${EX.exif?'checked':''}> EXIF 모두 제거 (위치·촬영 정보·프롬프트)</label>${EX.exif?'':'<p class="hint">원본의 EXIF를 결과에 옮겨 담아요. PNG에 글자로 적힌 프롬프트는 PNG로 저장할 때만 남아요.</p>'}`;
  h+=`<div id="exSum" class="exsum"></div><div id="exCmp"></div><div id="exList" class="slices"></div>`;
- if(D){const Hh=exHeight(),sc=EX.scale,n=EX.split?Math.ceil(Hh/EX.split):1,maxH=Math.floor(Math.min(16e6/(doc.w*sc),32000)),splits=doc.pageH?[[doc.pageH,`장마다 (${doc.pageH})`]]:[[1280,'1280'],[1600,'1600'],[2000,'2000'],[4000,'4000'],[0,'나누지 않기']];
-  h+=`<details class="more" id="exMore" ${EX.more?'open':''}><summary>자르기 · 크기 · 이름 (${n}장 · 가로 ${Math.round(doc.w*sc)}px)</summary><div class="fld"><label>자를 높이</label><div><div class="chips" id="exSplit">${splits.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${EX.split===v}">${l}</button>`).join('')}</div>${doc.pageH?'':`<div class="row" style="margin-top:6px"><input type="number" id="exSplitN" min="300" max="20000" value="${EX.split||''}" placeholder="직접 입력(px)" style="max-width:160px"><span class="hint">px마다 한 장</span></div>`}</div></div>
+ if(D){const Hh=exHeight(),sc=EX.scale,n=EX.items.length,sm=EX.smart&&!doc.pageH,maxH=Math.floor(Math.min(16e6/(doc.w*sc),32000)),splits=doc.pageH?[[doc.pageH,`장마다 (${doc.pageH})`]]:[[1280,'1280'],[1600,'1600'],[2000,'2000'],[4000,'4000'],[0,'나누지 않기']];
+  h+=cutHtml();h+=`<details class="more" id="exMore" ${EX.more?'open':''}><summary>자르기 · 크기 · 이름 (${n}장 · 가로 ${Math.round(doc.w*sc)}px)</summary>${doc.pageH?'':`<div class="fld"><label>자르는 방법</label><div class="seg">${segB([[1,'컷 사이에서'],[0,'높이 똑같이']],'smart',EX.smart?1:0)}</div></div>`}<div class="fld"><label>${sm?'한 장 최대 높이':'자를 높이'}</label><div><div class="chips" id="exSplit">${splits.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${EX.split===v}">${l}</button>`).join('')}</div>${doc.pageH?'':`<div class="row" style="margin-top:6px"><input type="number" id="exSplitN" min="300" max="20000" value="${EX.split||''}" placeholder="직접 입력(px)" style="max-width:160px"><span class="hint">${sm?'px까지 한 장':'px마다 한 장'}</span></div>`}</div></div>
  <div class="fld"><label>크기</label><div class="seg" id="exScale"><button data-s="1" aria-pressed="${sc===1}">원본 ${doc.w}px</button><button data-s="0.5" aria-pressed="${sc===.5}">절반 ${Math.round(doc.w/2)}px</button><button data-s="2" aria-pressed="${sc===2}">2배 ${doc.w*2}px</button></div></div>
  ${doc.pageH?'':F.chk('아래 빈 공간은 빼고 내보내기','ex.trim',EX.trim).replace('data-b="ex.trim"','id="exTrim"')}
  <div class="fld"><label>파일 이름</label><input id="exName" value="${esc(EX.name)}" maxlength="40"></div>
- <p class="hint">세로 ${Math.round(Hh*sc).toLocaleString()}px${!EX.split&&Hh*sc>maxH?` · <span style="color:#ffd166">한 장으로는 너무 길어서 ${maxH.toLocaleString()}px마다 나눠요</span>`:''}</p></details>`}
+ <p class="hint">세로 ${Math.round(Hh*sc).toLocaleString()}px${!EX.split&&Hh*sc>maxH?` · <span style="color:#ffd166">한 장으로는 너무 길어서 ${maxH.toLocaleString()}px ${sm?'안에서':'마다'} 나눠요</span>`:''}</p></details>`}
  h+=`<div class="warn">올릴 곳의 규격을 꼭 확인해 주세요. 곳마다 너비, 장당 용량, 장 수, 받는 파일 형식이 달라요.</div>`;
- $('#exBody').innerHTML=h;exPaint()}
+ $('#exBody').innerHTML=h;exPaint();cutPaint()}
 const fmtLossy=()=>EX.fmt!=='png';
 function gradeTxt(s,q){if(q==='ll')return['ok','원본과 똑같음'];if(passQ(s)||q>=90&&fmtLossy()&&softQ(s))return['ok','눈으로 구분하기 어려움'];if(s.m>=.95&&s.lo>=.9)return['mid','확대하면 조금 보임'];return['bad','흐려진 게 보임']}
 function exifNote(O){if(EX.src!=='file'||!EX.exif)return'';const n=O.filter(o=>o.had).length;return`<p class="hint">🧹 ${n?`${n}장에서 EXIF 같은 숨은 정보를 찾아 지웠어요.`:'넣은 이미지에 EXIF가 없었어요. 결과에도 없어요.'}</p>`}
 const sumB=a=>a.reduce((x,y)=>x+y,0);
 function exPaint(){const O=EX.out,I=EX.items,sum=$('#exSum');if(!sum)return;const ok=exReady(),go=$('#exGo');
- go.hidden=!I.length;go.textContent=EX.busy?'멈추기':ok?'다시 변환':'변환하기';go.className='btn'+(ok||EX.busy?'':' pri');$('#exEach').hidden=$('#exZip').hidden=!ok;saveLbl();$('#exZip').hidden=!ok||I.length<2;$('#exBody').classList.toggle('busy',!!EX.busy);
+ go.hidden=!I.length||EX.wait;go.textContent=EX.busy?'멈추기':ok?'다시 변환':'변환하기';go.className='btn'+(ok||EX.busy?'':' pri');$('#exEach').hidden=$('#exZip').hidden=!ok;saveLbl();$('#exZip').hidden=!ok||I.length<2;$('#exBody').classList.toggle('busy',!!EX.busy);
+ if(EX.wait){sum.innerHTML='<p class="gr" style="margin:0">자를 위치를 찾는 중…</p><p class="hint">컷과 말풍선이 없는 곳을 찾고 있어요.</p>';$('#exCmp').innerHTML='';$('#exList').innerHTML='';return}
  if(!I.length){sum.innerHTML='';$('#exCmp').innerHTML='';$('#exList').innerHTML='';return}
  if(EX.busy)sum.innerHTML=`<p class="gr" id="exMsg" style="margin:0">변환하는 중 · <span id="exNo">0 / ${I.length}장</span></p><div class="prog" id="exProg"><i></i></div><p class="hint">다 끝나면 결과를 한꺼번에 보여 드려요. 이 화면을 켜 둔 채로 기다려 주세요.</p>`;
- else if(!ok){const b=EX.src==='file'?sumB(I.map(i=>i.baseSize)):0;sum.innerHTML=`<p class="gr" style="margin:0">${I.length}장${b?` · 지금 ${fsize(b)}`:''}</p>${b&&EX.mode==='pick'?`<p class="hint">목표: 약 <b>${fsize(b*(1-EX.pct/100))}</b>까지 줄이기</p>`:''}<p class="hint">${EX.err?`<span style="color:#ff8f9f">${EX.err}</span>`:'설정을 고른 뒤 <b>변환하기</b>를 누르면 모든 이미지를 한 번에 변환해요.'}</p>`}
+ else if(!ok){const b=EX.src==='file'?sumB(I.map(i=>i.baseSize)):0;sum.innerHTML=`<p class="gr" style="margin:0">${I.length}장${b?` · 지금 ${fsize(b)}`:''}</p>${b&&EX.mode==='pick'?`<p class="hint">목표: 약 <b>${fsize(b*(1-EX.pct/100))}</b>까지 줄이기</p>`:''}<p class="hint">${EX.err?`<span style="color:#ff8f9f">${EX.err}</span>`:'설정을 고른 뒤 <b>변환하기</b>를 누르면 모든 이미지를 한 번에 변환해요.'}</p>${cutNote()}`}
  else{const before=sumB(O.map(o=>o.it.baseSize)),after=sumB(O.map(o=>o.blob.size)),p=Math.round((1-after/before)*100),worst=O.reduce((a,o)=>o.s.m<a.s.m?o:a),g=gradeTxt(worst.s,worst.q),stop=O.some(o=>o.stop),big=O.filter(o=>o.blob.size>2097152).length;
   sum.innerHTML=`<div class="szrow"><div><small>${EX.src==='doc'?'줄이기 전 (PNG)':'줄이기 전'} · ${O.length}장</small><b>${fsize(before)}</b></div><span class="arr">→</span><div class="af"><small>${FNAME[EX.fmt]}로 저장하면</small><b>${fsize(after)}</b></div><span class="pc ${p<0?'up':''}">${p>=0?p+'% 줄었어요':-p+'% 늘었어요'}</span></div>
-  <p class="gr ${g[0]}">화질: ${g[1]}${worst.q!=='ll'?` <small>(원본과 ${(worst.s.m*100).toFixed(1)}% 일치)</small>`:''}</p>${stop?`<p class="hint">🛡️ 화질을 지키려고 ${p}%에서 멈췄어요. 더 줄이려면 화질 지키기를 끄거나 WebP를 골라 보세요.</p>`:''}${p<0?`<p class="hint">이미 잘 압축된 이미지라 화질을 지키면서 ${FNAME[EX.fmt]}로 바꾸면 오히려 커져요. 원본을 그대로 쓰거나 ${EX.fmt==='webp'?'JPG를':'WebP를'} 골라 보세요.</p>`:''}${O.every(o=>o.same)?`<p class="hint">이미 충분히 작은 이미지라 ${EX.exif&&O.some(o=>o.had)?'그림은 그대로 두고 EXIF만 지웠어요':'원본을 그대로 저장해요'}.</p>`:''}${big?`<p class="hint" style="color:#ffd166">2MB가 넘는 장이 ${big}장 있어요.</p>`:''}${exifNote(O)}${saveHint()}`}
+  <p class="gr ${g[0]}">화질: ${g[1]}${worst.q!=='ll'?` <small>(원본과 ${(worst.s.m*100).toFixed(1)}% 일치)</small>`:''}</p>${stop?`<p class="hint">🛡️ 화질을 지키려고 ${p}%에서 멈췄어요. 더 줄이려면 화질 지키기를 끄거나 WebP를 골라 보세요.</p>`:''}${p<0?`<p class="hint">이미 잘 압축된 이미지라 화질을 지키면서 ${FNAME[EX.fmt]}로 바꾸면 오히려 커져요. 원본을 그대로 쓰거나 ${EX.fmt==='webp'?'JPG를':'WebP를'} 골라 보세요.</p>`:''}${O.every(o=>o.same)?`<p class="hint">이미 충분히 작은 이미지라 ${EX.exif&&O.some(o=>o.had)?'그림은 그대로 두고 EXIF만 지웠어요':'원본을 그대로 저장해요'}.</p>`:''}${big?`<p class="hint" style="color:#ffd166">2MB가 넘는 장이 ${big}장 있어요.</p>`:''}${cutNote()}${exifNote(O)}${saveHint()}`}
  const show=ok||EX.src==='file';$('#exList').innerHTML=show?I.map((it,i)=>{const o=ok&&O[i],mb=o&&o.blob.size>2097152;return`<div class="slw"><button class="slice${mb?' big':''}" data-i="${i}" aria-pressed="${ok&&EX.view===i}">${it.thumb?`<img src="${it.thumb}" alt="${i+1}번째 장">`:'<span class="sk"></span>'}<b>${i+1}번</b> · ${it.w}×${it.h}<br>${o?`${fsize(it.baseSize)} → <b>${fsize(o.blob.size)}</b>`:fsize(it.baseSize)}</button>${!ok&&!EX.busy&&it.file?`<button class="slx" data-rm="${i}" aria-label="${i+1}번 빼기">×</button>`:''}</div>`}).join(''):'';
  if(ok)exCmpPaint();else{$('#exCmp').innerHTML='';$('#exCmp').dataset.k=''}}
 const CMP={u:[]};function cmpFree(){for(const u of CMP.u)URL.revokeObjectURL(u);CMP.u=[];CMP.k=''}
@@ -2008,8 +2015,15 @@ async function exCmpPaint(){const o=EX.out[EX.view],b=$('#exCmp');if(!b||!o)retu
  b.innerHTML=`<div class="cmph"><b>화질 비교 · ${vw+1}번</b><div class="seg cmpz">${segB([[1,'맞춤'],[2,'2배'],[4,'4배']],'z',z)}</div></div>${C.crop?'<p class="hint" style="margin:0 0 6px">큰 사진이라 가장 복잡한 부분만 확대해서 보여요.</p>':''}<div class="cmpbox" id="cmpBox"><div class="cmpin" style="width:${wid}%;aspect-ratio:${C.w}/${C.h}"><img src="${C.u[0]}" alt="원본"><img id="cmpB" src="${C.u[1]}" alt="줄인 그림"><i id="cmpL"></i></div></div><div class="cmpr"><span>원본 ${fsize(o.it.baseSize)}</span><input type="range" min="0" max="100" value="${EX.cut}" id="cmpCut" aria-label="원본과 줄인 그림 나눠 보기"><span>줄임 ${fsize(o.blob.size)}</span></div>${EX.items.length>1?`<button class="btn sm" id="exOne" style="width:100%">이 장만 ${isPhone()?'사진에 ':''}저장</button>`:''}`;const n=$('#cmpBox');n.scrollTop=st[0];n.scrollLeft=st[1];n.onscroll=cmpCut;cmpCut()}
 
 /* ---------- 계산 ---------- */
-function exPlan(){keepEx();const d=doc,Hh=exHeight(),sc=EX.scale,maxH=Math.max(500,Math.floor(Math.min(16e6/(d.w*sc),32000)/sc));let S=EX.split||Hh;if(S>maxH)S=maxH;const n=Math.ceil(Hh/S);
- EX.items=Array.from({length:n},(_,i)=>{const y0=i*S,h=Math.min(S,Hh-y0),w=Math.round(d.w*sc),H=Math.max(1,Math.round(h*sc));return{no:i,w,h:H,cache:{},draw(){const c=mkCv(w,H),x=c.getContext('2d');x.scale(sc,sc);x.translate(0,-y0);drawDoc(x,d,{view:{x:0,y:y0,w:d.w,h}});return c}}})}
+function exPlan(){keepEx();if(EX.src!=='doc')return;const d=doc,Hh=exHeight(),sc=EX.scale,cap=cutCap(d,sc),S=Math.min(EX.split||Hh,cap);cutFree();if(EX.wait){EX.items=[];EX.cuts=[];return}
+ if(d.pageH||!EX.smart||!CUT.A){EX.cuts=[];for(let y=S;y<Hh;y+=S)EX.cuts.push(y)}
+ else{CUT.spots=cutSpots(CUT.A,Hh,sc<1?Math.round(1/sc):1);if(EX.man&&EX.man.key!==cutKey())EX.man=null;EX.cuts=EX.man?EX.man.cuts.slice():cutPlan(CUT.A,Hh,S,cap,sc)}cutBuild()}
+function cutBuild(){const d=doc,Hh=exHeight(),sc=EX.scale,E=[0,...EX.cuts,Hh];
+ EX.items=E.slice(1).map((y1,i)=>{const y0=E[i],h=y1-y0,w=Math.round(d.w*sc),H=Math.max(1,Math.round(h*sc));return{no:i,w,h:H,y:y0,cache:{},draw(){const c=mkCv(w,H),x=c.getContext('2d');x.scale(sc,sc);x.translate(0,-y0);drawDoc(x,d,{view:{x:0,y:y0,w:d.w,h}});return c}}})}
+/* 자르기 결과를 한 줄로 */
+function cutNote(){if(EX.src!=='doc'||doc.pageH||!CUT.A||EX.items.length<2)return'';const bad=EX.cuts.filter(y=>!cutClean(CUT.A,y)).length,M=EX.split?Math.round(EX.split*EX.scale):0,L=EX.items.filter(i=>M&&i.h>M+1),mx=Math.max(...EX.items.map(i=>i.h));
+ return`<p class="hint">${bad?`<span style="color:#ffd166">✂️ ${bad}곳은 그림 위에서 잘려요.${EX.smart?'':' 아래 자르기에서 ‘컷 사이에서’를 고르면 피할 수 있어요.'}</span>`:'✂️ 그림이나 말풍선이 잘리는 곳이 없어요.'}${EX.smart&&L.length?`<br><span style="color:#ffd166">${L.length}장은 컷이 길어서 ${M.toLocaleString()}px를 넘어요 (가장 긴 장 ${mx.toLocaleString()}px).</span> 꼭 맞춰야 하면 최대 높이를 늘리거나 ‘높이 똑같이’를 고르세요.`:''}</p>`}
+function cutInfo(){const m=$('#exMore summary');if(m)m.textContent=`자르기 · 크기 · 이름 (${EX.items.length}장 · 가로 ${Math.round(doc.w*EX.scale)}px)`}
 function exNames(){const safe=(EX.name||'webtoon').replace(/[\\/:*?"<>|]+/g,'_').trim()||'webtoon';if(EX.src==='doc')EX.items.forEach((it,i)=>{it.name=`${safe}_${String(i+1).padStart(2,'0')}`})}
 async function mkThumb(src,w,h){const s=Math.min(1,220/Math.max(w,h)*1.4),c=mkCv(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);const u=c.toDataURL('image/png');freeCv(c);return u}
 /* 변환하기: 넣은 이미지를 한 번에 처리하고, 다 끝나면 결과를 보여요 */
@@ -2020,7 +2034,7 @@ async function exRun(){if(EX.busy||!EX.items.length)return null;const run=++EX.r
   EX.out=out;return out}
  catch(e){if(run===EX.run){console.error(e);EX.err='변환하지 못한 이미지가 있어요. 장수를 줄이거나 다른 형식으로 다시 해 보세요.'}return null}
  finally{if(run===EX.run){EX.busy=false;cvStop();renderEx()}}}
-async function makeSlices(){exPlan();return exRun()}
+async function makeSlices(){if(!doc.pageH&&!CUT.A)await cutReady();exPlan();return exRun()}
 async function cvAdd(files){let bad=0,cut=0;const names=new Set(EX.items.map(i=>i.name)),MAXP=isMobile()?12.3e6:16e6;EX.err='';const b0=$('#cvPick');if(b0){b0.disabled=true;b0.textContent='이미지를 여는 중…'}
  for(const f of files){try{await withImg(f,async(im,w,h)=>{if(!w||!h)throw 0;const k=Math.min(1,Math.sqrt(MAXP/(w*h)),16000/Math.max(w,h));if(k<1)cut++;w=Math.round(w*k);h=Math.round(h*k);let nm=f.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'_')||'image',b=nm,n=2;while(names.has(nm))nm=b+'_'+n++;names.add(nm);
    EX.items.push({file:true,name:nm,type:k<1?'':f.type,w,h,cache:{},base:f,baseSize:f.size,thumb:await mkThumb(im,w,h),async draw(){const c=mkCv(w,h,EX.fmt==='jpg');await withImg(f,i=>c.getContext('2d').drawImage(i,0,0,w,h));if(EX.fmt!=='jpg'&&!/jpe?g$/.test(f.type)){if(this.hid==null)this.hid=hideAlpha(c);if(this.hid&&EX.exif)hideAlpha(c,true)}return c}})})}catch(e){bad++}}
@@ -2030,7 +2044,8 @@ function keepEx(){const n=$('#exName');if(n)EX.name=n.value}
 $('#exBody').addEventListener('click',e=>{const s=e.target.closest('.slice');if(s){if(!exReady())return;EX.view=+s.dataset.i;$$('#exList .slice').forEach((b,i)=>b.setAttribute('aria-pressed',i===EX.view));exCmpPaint();$('#exCmp').scrollIntoView({block:'nearest',behavior:'smooth'});return}
  const b=e.target.closest('button');if(!b||EX.busy)return;keepEx();if(b.dataset.rm){EX.items.splice(+b.dataset.rm,1);exStale();renderEx();return}if(b.id==='cvPick'){$('#fConv').value='';$('#fConv').click();return}if(b.id==='exOne'){const o=EX.out[EX.view];if(o){exNames();toPhotos([o])}return}
  if(b.dataset.z){EX.zoom=+b.dataset.z;exCmpPaint();return}
- let fresh=false;if(b.dataset.fmt){if(EX.fmt===b.dataset.fmt)return;EX.fmt=b.dataset.fmt;}else if(b.dataset.mode){EX.mode=b.dataset.mode}else if(b.closest('#exSplit')){EX.split=+b.dataset.v;fresh=true}else if(b.closest('#exScale')){EX.scale=+b.dataset.s;fresh=true}else return;
+ if(b.id==='cutAuto'){EX.man=null;exPlan();EX.out=[];renderEx();return}
+ let fresh=false;if(b.dataset.smart){if(EX.smart===(b.dataset.smart==='1'))return;EX.smart=b.dataset.smart==='1';EX.man=null;fresh=true}else if(b.dataset.fmt){if(EX.fmt===b.dataset.fmt)return;EX.fmt=b.dataset.fmt;}else if(b.dataset.mode){EX.mode=b.dataset.mode}else if(b.closest('#exSplit')){EX.split=+b.dataset.v;fresh=true}else if(b.closest('#exScale')){EX.scale=+b.dataset.s;fresh=true}else return;
  const m=$('#exMore');EX.more=m&&m.open;EX.err='';if(fresh)exPlan();EX.out=[];cmpFree();renderEx()});
 $('#exBody').addEventListener('input',e=>{const t=e.target;if(t.id==='exPct'){EX.pct=+t.value;t.nextElementSibling.textContent=EX.pct+'%';exStale()}else if(t.id==='exName')EX.name=t.value;else if(t.id==='cmpCut'){EX.cut=+t.value;cmpCut()}});
 $('#exBody').addEventListener('change',e=>{const t=e.target;if(t.id==='exKeep'){EX.keep=t.checked;exStale()}else if(t.id==='exExif'){EX.exif=t.checked;for(const i of EX.items)if(i.hid)i.cache={};EX.out=[];cmpFree();renderEx()}else if(t.id==='exSplitN'){const v=+t.value;if(v>=300){EX.split=v;EX.more=true;exPlan();EX.out=[];renderEx()}}else if(t.id==='exTrim'){EX.trim=t.checked;EX.more=true;exPlan();EX.out=[];renderEx()}});
@@ -2056,6 +2071,58 @@ async function toPhotos(L){const x=EXT[EX.fmt];
 $('#exEach').onclick=async()=>{if(!exReady())return;keepEx();exNames();const O=EX.out;if(!canPhotos()){await toPhotos(O.slice());return}
  const P=phParts(O),i=O.pos||0;if(await toPhotos(P[i])&&O===EX.out){O.pos=(i+1)%P.length;saveLbl();if(O.pos)toast(`아직 남았어요. 한 번 더 눌러 주세요 (${O.pos+1}/${P.length})`,2600)}};
 $('#bExport').onclick=openExport;$('#hConv').onclick=openConvert;
+
+/* ================= 똑똑하게 자르기: 컷·말풍선·효과음이 없는 곳에서만 나눠요 =================
+   그림 크기와 간격은 절대 바꾸지 않고, 자르는 위치만 정해요 */
+const CUT={key:'',A:null,job:0,tiles:null};
+/* 뒤에 깔아 둔 큰 색 칸(사진 없음, 위에 다른 칸이 올라감)은 배경으로 봐요 */
+function cutBackdrop(p,b,d){if(p.img||p.paint||(p.fx&&p.fx!=='none')||b.w<d.w*.9)return false;let n=0;for(const q of d.panels){if(q===p)continue;const c=G.bbox(q.pts);if(c.y>=b.y-1&&c.y+c.h<=b.y+b.h+1)n++}return n>1||n===1&&b.h>d.w*2}
+/* 줄마다 칸(1)·말풍선과 글자(2)가 있는지 실제로 그려서 확인해요 */
+async function cutScan(d,job){const s=Math.min(1,240/d.w),W=Math.max(1,Math.round(d.w*s)),R=400,N=Math.ceil(d.h*s),occ=new Uint8Array(N),busy=new Float32Array(N);
+ const P=d.panels.filter(p=>!cutBackdrop(p,G.bbox(p.pts),d)).map(p=>Object.assign({},p,{img:null,paint:null,fx:'none',bgst:null,bgp:'none',fill:'#000000'})),dp=Object.assign({},d,{panels:P,objs:[]}),dob=Object.assign({},d,{panels:[]}),c=mkCv(W,R),x=c.getContext('2d',{willReadFrequently:true});
+ try{for(let r0=0;r0<N;r0+=R){const v={x:0,y:r0/s,w:d.w,h:R/s},n=Math.min(R,N-r0);
+   [[dp,'up',1],[dob,'up',2],[d,'bg',0]].forEach(([dd,part,bit])=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,R);x.setTransform(s,0,0,s,0,-r0);drawDoc(x,dd,{view:v,part});const D=x.getImageData(0,0,W,n).data;
+    for(let y=0;y<n;y++){let i=y*W*4;if(bit){for(let k=0;k<W;k++,i+=4)if(D[i+3]>0){occ[r0+y]|=bit;break}}else{let e=0;for(let k=1;k<W;k++){i+=4;e+=Math.abs(D[i]-D[i-4])+Math.abs(D[i+1]-D[i-3])+Math.abs(D[i+2]-D[i-2])}busy[r0+y]=Math.min(1,e/W/24)}}});
+   if(job!==undefined){await new Promise(r=>setTimeout(r,0));if(job!==CUT.job)return null}}}finally{freeCv(c)}
+ /* 빈틈 없이 붙은 두 칸의 경계도 그림을 안 건드리고 자를 수 있어요 */
+ const B=P.filter(p=>{const l=d.layers&&d.layers.find(l=>l.id===itemLayer(d,p));return!(l&&l.hide)}).map(p=>{const b=G.bbox(p.pts);return[b.y,b.y+b.h]}),edge=[...new Set(B.flat().map(y=>Math.round(y)))].filter(y=>y>0&&y<d.h&&!B.some(([a,b])=>a<y-1.5&&b>y+1.5)&&[-2,-1,0,1,2].every(k=>!((occ[Math.floor(y*s)+k]||0)&2)));
+ return{s,N,occ,busy,edge}}
+/* 이 높이에서 자르면 그림이 안 잘리나요? */
+function cutClean(A,y){const r=Math.floor(y*A.s);let ok=true;for(let i=r-1;i<=r+1;i++)if(i>=0&&i<A.N&&A.occ[i])ok=false;return ok||A.edge.some(e=>Math.abs(e-y)<=1)}
+function cutSpots(A,H,st){const L=new Map(),snap=y=>Math.round(y/st)*st,add=(y,p)=>{y=snap(y);if(y<=0||y>=H)return;if(!L.has(y)||L.get(y)>p)L.set(y,p)};
+ for(let r=0;r<A.N;){if(A.occ[r]){r++;continue}let e=r;while(e<A.N&&!A.occ[e])e++;const a=r/A.s,b=Math.min(H,e/A.s),n=b-a;if(e-r>=3&&a<H){const pen=y=>.3*A.busy[Math.min(A.N-1,Math.floor(y*A.s))]+.3*Math.exp(-n/50),m=(a+b)/2;add(m,pen(m));if(n>150)for(let y=a+60;y<=b-60;y+=30)add(y,pen(y)+.03)}r=e}
+ for(const y of A.edge)add(y,.5);return[...L].sort((p,q)=>p[0]-q[0])}
+/* 장 수는 적게, 높이는 고르게. M=최대 높이, cap=브라우저가 한 장으로 만들 수 있는 한계 */
+function cutPlan(A,H,M,cap,sc){const st=sc<1?Math.round(1/sc):1;M=Math.min(M,cap);let S=[[0,0],...cutSpots(A,H,st),[H,0]];
+ const X=[];for(let i=1;i<S.length;i++){const a=S[i-1][0],b=S[i][0];if(b-a>cap)for(let y=Math.ceil((a+24)/st)*st;y<b-24;y+=24)X.push([y,A.occ[Math.floor(y*A.s)]&2?3000:1000])}if(X.length)S=S.concat(X).sort((p,q)=>p[0]-q[0]);
+ const n=S.length,f=new Float64Array(n).fill(Infinity),from=new Int32Array(n);f[0]=0;
+ for(let j=1;j<n;j++)for(let i=j-1;i>=0;i--){const h=S[j][0]-S[i][0];if(h>cap)break;const v=f[i]+S[j][1]+1+(h<=M?.35*((M-h)/M)**2:10+100*(h-M)/M)+(h<Math.min(150,M*.15)?6:h<Math.min(300,M*.25)?.6:0);if(v<f[j]){f[j]=v;from[j]=i}}
+ const o=[];for(let j=from[n-1];j>0;j=from[j])o.unshift(S[j][0]);return o}
+function cutCap(d,sc){return Math.max(500,Math.floor(Math.min(16e6/(d.w*sc),32000)/sc))}
+/* 편집 화면의 '잘리는 선': 손을 뗀 뒤 잠깐 쉬었다가 다시 계산해요 */
+const GL={key:null,ys:[],bad:[],t:0};
+function guideLines(){if(!proj)return[];const k=proj.id+'|'+H.last+'|'+doc.split+'|'+EX.smart;if(GL.key!==k&&GL.want!==k){GL.want=k;clearTimeout(GL.t);GL.t=setTimeout(async()=>{if(!doc||!proj||GL.want!==k)return;if(!$('#mExport').hidden){GL.want=null;return}
+   const id=proj.id,Hh=exHeight();let ys=[],A=null;if(EX.smart){A=await cutScan(JSON.parse(H.last),++CUT.job);if(!A||!doc||GL.want!==k){if(GL.want===k)GL.want=null;return}ys=cutPlan(A,Hh,doc.split,cutCap(doc,1),1)}else for(let y=doc.split;y<Hh;y+=doc.split)ys.push(y);
+   GL.key=k;GL.d=id;GL.ys=ys;GL.bad=A?ys.map(y=>!cutClean(A,y)):[];schedule()},GL.d!==proj.id?60:500)}return GL.d===proj.id?GL.ys:[]}
+
+/* ---------- 내보내기 창: 위치 보기 · 옮기기 ---------- */
+async function cutTiles(run){const s=240/doc.w,R=600,N=Math.ceil(exHeight()*s),T=[];for(let r0=0;r0<N;r0+=R){const n=Math.min(R,N-r0),c=document.createElement('canvas');c.width=240;c.height=n;const x=c.getContext('2d');x.setTransform(s,0,0,s,0,-r0);drawDoc(x,doc,{view:{x:0,y:r0/s,w:doc.w,h:n/s}});T.push(c);await new Promise(r=>setTimeout(r,0));if(run!==CUT.job){T.forEach(freeCv);return null}}return T}
+function cutFree(){if(CUT.tiles)CUT.tiles.forEach(freeCv);CUT.tiles=null}
+const cutKey=()=>[H.last,EX.split,EX.scale,EX.trim].join('|');
+function cutHtml(){if(EX.src!=='doc'||doc.pageH||!EX.items.length)return'';return`<details class="more" id="exCutBox" ${EX.showCut?'open':''}><summary>자르는 위치 보기 · 옮기기</summary><p class="hint">오른쪽 손잡이를 위아래로 끌면 자르는 위치가 바뀌어요. 분홍은 그림이 안 잘리는 곳, <span style="color:#ffd166">노랑은 그림 위</span>예요.</p><div class="cutsc" id="cutSc"><div class="cutin" id="cutIn"><p class="hint" style="padding:20px;text-align:center">미리보기를 만드는 중…</p></div></div><button class="btn sm" id="cutAuto" style="width:100%;margin-top:8px" ${EX.man?'':'disabled'}>자동 위치로 되돌리기</button></details>`}
+async function cutPaint(){const box=$('#cutIn');if(!box||!EX.showCut)return;if(!CUT.tiles){const run=++CUT.job,t=await cutTiles(run);if(!t)return;CUT.tiles=t}const n=$('#cutIn');if(!n)return;n.innerHTML='';CUT.tiles.forEach(c=>n.appendChild(c));cutLines()}
+function cutLines(){const n=$('#cutIn');if(!n)return;n.querySelectorAll('.cutl').forEach(e=>e.remove());const Hh=exHeight();EX.cuts.forEach((y,i)=>{const e=document.createElement('div');e.className='cutl'+(CUT.A&&!cutClean(CUT.A,y)?' bad':'');e.style.top=y/Hh*100+'%';e.dataset.i=i;e.innerHTML=`<span>${i+1} | ${i+2}</span><button type="button" aria-label="${i+1}번과 ${i+2}번 사이 자르는 위치 옮기기">↕</button>`;n.appendChild(e)})}
+function cutMove(i,y){const st=EX.scale<1?Math.round(1/EX.scale):1,Hh=exHeight(),a=i?EX.cuts[i-1]:0,b=i<EX.cuts.length-1?EX.cuts[i+1]:Hh,cap=cutCap(doc,EX.scale),k=doc.w/($('#cutIn').offsetWidth||240)*9;
+ let best=null;for(const[s]of CUT.spots||[])if(Math.abs(s-y)<k&&(best===null||Math.abs(s-y)<Math.abs(best-y)))best=s;if(best!==null&&!cutClean(CUT.A,y))y=best;
+ return Math.round(clamp(y,Math.max(a+100,b-cap),Math.min(b-100,a+cap))/st)*st}
+(()=>{let D=null;const body=$('#exBody');
+ const step=()=>{if(!D)return;const sc=$('#cutSc');if(!sc){D=null;return}const r=sc.getBoundingClientRect(),v=D.cy<r.top+44?-(r.top+44-D.cy):D.cy>r.bottom-44?D.cy-(r.bottom-44):0;if(v)sc.scrollTop+=clamp(v*.25,-14,14);
+  const n=$('#cutIn').getBoundingClientRect(),y=cutMove(D.i,(D.cy-D.off-n.top)/n.height*exHeight());if(y!==EX.cuts[D.i]){EX.cuts[D.i]=y;D.moved=true;D.el.style.top=y/exHeight()*100+'%';D.el.classList.toggle('bad',!cutClean(CUT.A,y))}requestAnimationFrame(step)};
+ body.addEventListener('pointerdown',e=>{const b=e.target.closest('.cutl button');if(!b||EX.busy||D||!CUT.A)return;e.preventDefault();const el=b.parentNode;D={el,i:+el.dataset.i,cy:e.clientY,off:e.clientY-el.getBoundingClientRect().top,id:e.pointerId};el.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}requestAnimationFrame(step)});
+ body.addEventListener('pointermove',e=>{if(D&&e.pointerId===D.id)D.cy=e.clientY});
+ const end=e=>{if(!D||e.pointerId!==D.id)return;const m=D.moved;D.el.classList.remove('on');D=null;if(m){EX.man={key:cutKey(),cuts:EX.cuts.slice()};cutBuild();exStale();$('#cutAuto').disabled=false;cutInfo()}};
+ body.addEventListener('pointerup',end);body.addEventListener('pointercancel',end);
+ body.addEventListener('toggle',e=>{if(e.target.id==='exCutBox'){EX.showCut=e.target.open;cutPaint()}},true)})();
 
 </script>
 </body>
